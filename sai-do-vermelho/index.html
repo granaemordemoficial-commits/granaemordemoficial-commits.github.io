@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0E4D64">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sai do Vermelho">
 <title>Sai do Vermelho</title>
 <style>
 :root{--azul:#0E4D64;--azul2:#0A3A4C;--coral:#FF7A59;--coral2:#E8603F;--verde:#1F9D68;--amarelo:#F2B84B;--bg:#F4F7F8;--card:#FFFFFF;--texto:#1F2A30;--cinza:#5B6B73;--linha:#E3E8EB;--suave:#EAF3F6}
@@ -112,6 +117,8 @@ canvas{max-width:100%;border-radius:14px;display:block;margin:10px auto}
 <div class="toast" id="toast"></div>
 <canvas class="confete esconde" id="confete"></canvas>
 <script>
+var PAGO=false,OFERTA='oferta/',TRAVADAS=['plano','negociar','progresso'];
+function ir(t){aba=(!PAGO&&TRAVADAS.indexOf(t)>-1)?'bloq_'+t:t;render()}
 /* ===== Motor (mesmo do Motor.gs, com teto legal do rotativo) ===== */
 var TIPOS=[
  {k:'rotativo',n:'Rotativo do cartão',j:0.14,ic:'💳',teto:true},
@@ -184,8 +191,8 @@ function checar(){var p=progresso();if(S.pagos.length)ganhar('pag1');if(p>=.1)ga
 function render(){
  var a=document.getElementById('app'),nav=document.getElementById('nav');
  nav.classList.toggle('esconde',aba==='boas'||aba==='diag');
- [].forEach.call(nav.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.t===aba)});
- a.innerHTML=({boas:tBoas,diag:tDiag,inicio:tInicio,plano:tPlano,negociar:tNeg,progresso:tProg,mais:tMais})[aba]();
+ [].forEach.call(nav.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.t===aba||'bloq_'+b.dataset.t===aba)});
+ var tt=({boas:tBoas,diag:tDiag,inicio:tInicio,plano:tPlano,negociar:tNeg,progresso:tProg,mais:tMais})[aba];a.innerHTML=tt?tt():tBloq(aba.slice(5));
  window.scrollTo(0,0);ligar();}
 function topo(t,sub){return'<div class="topo"><div class="marca">SAI DO VERMELHO</div><h1>'+t+'</h1>'+(sub?'<p style="color:#CFE3EA;font-size:14px;margin-top:4px">'+sub+'</p>':'')+'</div>'}
 
@@ -229,9 +236,15 @@ function tInicio(){
  '<div class="card mt"><h3>Qual caminho você prefere?</h3><div class="met"><div class="op'+(S.met==='neve'?' on':'')+'" data-met="neve"><b>⛄ Bola de neve</b><span class="mut">Menor dívida primeiro</span><div class="v">1ª vitória: '+(primeira(neve)?'mês '+primeira(neve):'—')+'</div><span class="mut">Juros: '+brl0(neve.juros)+'</span></div><div class="op'+(S.met==='avalanche'?' on':'')+'" data-met="avalanche"><b>🏔️ Avalanche</b><span class="mut">Juros mais alto primeiro</span><div class="v">'+(eco>1?'Economiza '+brl0(eco):(eco<-1?'Custa '+brl0(-eco)+' a mais':'Mesmo custo'))+'</div><span class="mut">Juros: '+brl0(ava.juros)+'</span></div></div>'+
  '<p class="mut mt">'+(eco<-1?'Nas suas dívidas, a bola de neve sai mais barata. Por lei, os juros do rotativo e do parcelamento da fatura não podem passar do valor da dívida, então atacar primeiro a taxa mais alta não compensa aqui.':eco>1?'A avalanche paga menos juros. A bola de neve dá a primeira vitória mais cedo, o que ajuda a não desistir. As duas funcionam: escolha a que você vai seguir.':'Nas suas dívidas, os dois caminhos custam quase o mesmo. Vá de bola de neve para comemorar vitórias mais cedo.')+'</p></div>'+
  (alvo?'<div class="card"><h3>🎯 Seu foco agora</h3><div class="divida alvo"><div class="ordem">1</div><div class="info"><div class="nome">'+esc(alvo.nome)+'</div><div class="mut">Pague o mínimo em todas e jogue o resto aqui. Ela zera em <b>'+cap(nomeMes(alvo.mq||r.meses))+'</b>.</div></div></div><button class="btn sec mt" data-t2="plano">Ver o plano mês a mês</button></div>':'')+
- '<div class="card"><h3>Dá para chegar antes</h3><p class="mut">Negociar a dívida de juros mais altos costuma ser o atalho mais forte. Simule um acordo e receba a mensagem pronta para mandar ao banco.</p><button class="btn mt" data-t2="negociar">Simular um acordo</button></div></div>';}
+ '<button class="btn sec mt" data-a="share">📲 Compartilhar minha Data da Liberdade</button>'+(PAGO?'':'<div class="card mt" style="border:2px solid var(--coral)"><h3>🔓 Desbloqueie o caminho completo</h3><p class="mut">Plano mês a mês, simulador de acordo com mensagens prontas, lembretes na agenda e acompanhamento com conquistas.</p><a class="btn mt" href="'+OFERTA+'">Ver o plano completo · R$ 27</a></div>')+'<div class="card mt"><h3>Dá para chegar antes</h3><p class="mut">Negociar a dívida de juros mais altos costuma ser o atalho mais forte. Simule um acordo e receba a mensagem pronta para mandar ao banco.</p><button class="btn mt" data-t2="negociar">Simular um acordo</button></div></div>';}
 function tempo(m){var a=Math.floor(m/12),b=m%12;return(a?a+(a>1?' anos':' ano'):'')+(a&&b?' e ':'')+(b?b+(b>1?' meses':' mês'):'')}
 function soMinimo(){var r={meses:0,juros:0,ok:true};S.dividas.forEach(function(d){if(d.saldo<=0)return;var x=simular([d],d.minimo,'neve');r.juros+=x.juros;r.meses=Math.max(r.meses,x.meses);if(!x.ok)r.ok=false});return r}
+var BLOQ={plano:['🗓️','Seu plano mês a mês','Quanto pagar em cada dívida, todo mês, até a sua Data da Liberdade. Com a ordem de ataque e a comemoração de cada dívida zerada.'],
+ negociar:['🤝','Simulador de acordo','Recebeu uma proposta do banco? Descubra na hora se vale a pena, quanto economiza e quantos meses ganha. Com mensagens prontas para mandar pelo WhatsApp.'],
+ progresso:['🏆','Seu progresso e conquistas','Registre cada pagamento, veja a barra andar e desbloqueie conquistas até ficar fora do vermelho.']};
+function tBloq(t){var b=BLOQ[t]||BLOQ.plano;return topo(b[1],'Parte do plano completo')+'<div class="pad" style="margin-top:-6px"><div class="card centro"><div style="font-size:56px">'+b[0]+'🔒</div><p class="mt">'+b[2]+'</p></div>'+
+ '<div class="card"><h3>No plano completo você recebe</h3><div class="divida"><div class="ordem">✓</div><div class="info">Plano mês a mês com a ordem de ataque</div></div><div class="divida"><div class="ordem">✓</div><div class="info">Simulador de acordo + mensagens prontas</div></div><div class="divida"><div class="ordem">✓</div><div class="info">Lembretes de vencimento na agenda</div></div><div class="divida"><div class="ordem">✓</div><div class="info">Progresso, conquistas e card para compartilhar</div></div><div class="divida"><div class="ordem">✓</div><div class="info">Seus dados continuam aqui: nada para digitar de novo</div></div></div>'+
+ '<a class="btn" href="'+OFERTA+'">Quero o plano completo · R$ 27</a><p class="mut centro mt">Pagamento único pela Kiwify · 7 dias de garantia</p></div>'}
 function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 
 function tPlano(){
@@ -286,7 +299,7 @@ function tProg(){
 
 function tMais(){return topo('Mais opções')+'<div class="pad" style="margin-top:-6px">'+
  '<div class="card"><h3>Minhas dívidas e valor do mês</h3><p class="mut">Mudou alguma coisa? Atualize e a data se recalcula.</p><button class="btn sec mt" data-a="editar">Editar dívidas e valor por mês</button></div>'+
- '<div class="card"><h3>⏰ Lembretes</h3><p class="mut">Baixe os vencimentos para a agenda do celular (Google Agenda, Apple, Outlook), com aviso 1 dia antes.</p><button class="btn sec mt" data-a="ics">Baixar lembretes</button></div>'+
+ (PAGO?'':'<!--')+'<div class="card"><h3>⏰ Lembretes</h3><p class="mut">Baixe os vencimentos para a agenda do celular (Google Agenda, Apple, Outlook), com aviso 1 dia antes.</p><button class="btn sec mt" data-a="ics">Baixar lembretes</button></div>'+(PAGO?'':'-->')+
  '<div class="card"><h3>Cópia de segurança</h3><p class="mut">Seus dados ficam só neste aparelho. Salve uma cópia para trocar de celular.</p><div class="linha mt"><button class="btn peq sec" data-a="exp">Salvar cópia</button><label class="btn peq sec" style="margin:0;color:inherit">Restaurar<input type="file" id="imp" accept=".json" class="esconde"></label></div></div>'+
  '<div class="card"><h3>Aparência</h3><div class="chips"><span class="chip" data-tema="">Automático</span><span class="chip" data-tema="light">Claro</span><span class="chip" data-tema="dark">Escuro</span></div></div>'+
  '<div class="card"><h3>Começar do zero</h3><p class="mut">Apaga tudo deste aparelho.</p><button class="btn peq sec mt" data-a="zerar">Apagar meus dados</button></div>'+
@@ -308,7 +321,7 @@ var A={
  calcular:function(){var o=num(document.getElementById('fOrc').value);if(!o){toast('Coloque um valor por mês');return}S.orc=o;salvar();ganhar('diag');aba='inicio';render();setTimeout(confete,200)},
  simAc:function(){render()},
  pagar:function(){var id=document.getElementById('pDiv').value,v=num(document.getElementById('pV').value);if(!v){toast('Coloque o valor pago');return}var d=S.dividas.filter(function(x){return x.id===id})[0];d.saldo=Math.max(0,d.saldo-v);S.pagos.push({id:id,v:v,t:Date.now()});salvar();toast('Pagamento registrado! Faltam '+brl0(d.saldo));checar();render()},
- share:function(){var c=document.getElementById('card');c.toBlob(function(b){var f=new File([b],'sai-do-vermelho.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:'Saindo do vermelho com o @granaemordem_oficial'}).catch(function(){})}else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sai-do-vermelho.png';a.click()}})},
+ share:function(){var c=document.getElementById('card');if(!c){c=document.createElement('canvas');c.width=1080;c.height=1350;desenharCard(c)}c.toBlob(function(b){var f=new File([b],'sai-do-vermelho.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:'Descubra a sua Data da Liberdade de graça: '+location.origin+'/sai-do-vermelho/'}).catch(function(){})}else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sai-do-vermelho.png';a.click()}})},
  ics:function(){var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Grana em Ordem//Sai do Vermelho//PT','CALSCALE:GREGORIAN'],h=new Date(),st=function(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
   var r=sim(S.turbo),pl=r.plano[0]?r.plano[0].pg:{};
   var ie=function(t){return String(t).replace(/([,;\\])/g,'\\$1')};
@@ -325,7 +338,7 @@ var zc=0;function confirmar(){zc++;if(zc<2){toast('Toque de novo para confirmar'
 function ligar(){
  var app=document.getElementById('app');
  [].forEach.call(app.querySelectorAll('[data-a]'),function(b){b.onclick=function(){A[b.dataset.a]()}});
- [].forEach.call(app.querySelectorAll('[data-t2]'),function(b){b.onclick=function(){aba=b.dataset.t2;render()}});
+ [].forEach.call(app.querySelectorAll('[data-t2]'),function(b){b.onclick=function(){ir(b.dataset.t2)}});
  [].forEach.call(app.querySelectorAll('[data-tipo]'),function(b){b.onclick=function(){var keep=document.getElementById('fNome')?lerForm():{};ed=Object.assign({},ed||{},keep,{tipo:b.dataset.tipo,juros:tipo(b.dataset.tipo).j});if(!keep.saldo)ed.saldo='';if(!keep.minimo)ed.minimo='';render()}});
  [].forEach.call(app.querySelectorAll('[data-del]'),function(b){b.onclick=function(){S.dividas=S.dividas.filter(function(d){return d.id!==b.dataset.del});salvar();render()}});
  [].forEach.call(app.querySelectorAll('[data-ed]'),function(b){b.onclick=function(){ed=Object.assign({},S.dividas.filter(function(d){return d.id===b.dataset.ed})[0]);render()}});
@@ -341,12 +354,13 @@ function ligar(){
 function guardaNeg(){var g=function(i){var e=document.getElementById(i);return e?e.value:''};if(document.getElementById('nV'))neg.valor=g('nV');if(document.getElementById('nP')){neg.parc=g('nP');neg.vparc=g('nVP')}}
 
 /* ===== Card compartilhável ===== */
-function desenharCard(){var c=document.getElementById('card'),x=c.getContext('2d'),p=progresso(),r=sim(S.turbo);
+function desenharCard(cv){var c=cv||document.getElementById('card'),x=c.getContext('2d'),p=progresso(),r=sim(S.turbo);
  var g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#0E4D64');g.addColorStop(1,'#0A3A4C');x.fillStyle=g;x.fillRect(0,0,1080,1350);
  x.textAlign='center';x.fillStyle='#FF7A59';x.font='800 40px Inter,Segoe UI,Arial';x.fillText('SAI DO VERMELHO',540,150);
+ if(p<0.005){x.fillStyle='#fff';x.font='900 84px Inter,Segoe UI,Arial';x.fillText('Descobri o dia',540,330);x.fillText('em que eu saio',540,430);x.fillText('do vermelho',540,530);x.font='600 46px Inter,Segoe UI,Arial';x.fillStyle='#FFC6B5';x.fillText('e já comecei o plano 💪',540,640);}else{
  x.fillStyle='#fff';x.font='900 84px Inter,Segoe UI,Arial';x.fillText('Já quitei',540,330);
  x.font='900 260px Inter,Segoe UI,Arial';x.fillStyle='#FFC6B5';x.fillText(Math.round(p*100)+'%',540,600);
- x.fillStyle='#fff';x.font='700 56px Inter,Segoe UI,Arial';x.fillText('das minhas dívidas',540,690);
+ x.fillStyle='#fff';x.font='700 56px Inter,Segoe UI,Arial';x.fillText('das minhas dívidas',540,690);}
  x.fillStyle='rgba(255,255,255,.15)';rr(x,140,760,800,40,20);x.fill();x.fillStyle='#FF7A59';rr(x,140,760,Math.max(40,800*p),40,20);x.fill();
  x.fillStyle='#CFE3EA';x.font='600 46px Inter,Segoe UI,Arial';x.fillText('Minha Data da Liberdade:',540,940);
  x.fillStyle='#fff';x.font='900 70px Inter,Segoe UI,Arial';x.fillText(r.ok?cap(nomeMes(r.meses)):'chegando',540,1030);
@@ -359,9 +373,10 @@ function confete(){var c=document.getElementById('confete');c.classList.remove('
  for(var i=0;i<120;i++)P.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:5+Math.random()*6,c:cores[i%5],r:Math.random()*6});
  var t=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++t<150)requestAnimationFrame(f);else c.classList.add('esconde')})()}
 
-[].forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){aba=b.dataset.t;render()}});
+[].forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){ir(b.dataset.t)}});
 try{var tm=localStorage.getItem('sdv_tema');if(tm)document.documentElement.setAttribute('data-theme',tm)}catch(e){}
 render();
+if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(function(){})}
 </script>
 </body>
 </html>
