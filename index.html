@@ -1,0 +1,208 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Controle Automático · Grana em Ordem</title>
+<meta name="description" content="A planilha de finanças da família que se preenche sozinha: lance pelo celular, importe o extrato do banco e veja para onde vai cada real. Pagamento único de R$ 37.">
+<meta property="og:title" content="Controle Automático · Grana em Ordem">
+<meta property="og:description" content="Lance gastos pelo celular em 5 segundos, importe o extrato e acompanhe as parcelas. R$ 37, pagamento único.">
+<meta property="og:image" content="assets/painel_google_planilhas.jpg">
+<link rel="icon" href="assets/logo.png">
+<style>
+:root{--azul:#0E4D64;--azul2:#0A3A4C;--coral:#FF7A59;--creme:#FFF4E6;--texto:#1F2A30;--cinza:#5B6B73;--verde:#2E9E6B}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--texto);background:#fff;line-height:1.55;font-size:17px}
+a{color:inherit}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+header{background:var(--azul);color:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;max-width:1040px;margin:0 auto}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px}
+.marca img{width:34px;height:34px;border-radius:50%}
+.btn{display:inline-block;background:var(--coral);color:#fff;text-decoration:none;font-weight:800;padding:16px 28px;border-radius:999px;font-size:18px;box-shadow:0 6px 18px rgba(255,122,89,.35);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.pq{padding:10px 18px;font-size:15px;box-shadow:none}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:48px 20px 64px;max-width:1040px;margin:0 auto}
+.hero h1{font-size:44px;line-height:1.1;letter-spacing:-1px}
+.hero h1 span{color:var(--coral)}
+.hero p.sub{color:var(--creme);font-size:19px;margin:18px 0 26px}
+.selos{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:20px;color:#CFE3EA;font-size:14px}
+.fone{justify-self:center;width:290px;border-radius:38px;padding:12px;background:#0b2f3d;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.fone video{width:100%;display:block;border-radius:28px}
+section{padding:64px 0}
+h2{font-size:32px;line-height:1.15;letter-spacing:-.5px;margin-bottom:14px}
+.lead{color:var(--cinza);font-size:18px;max-width:720px}
+.dores{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+.card{background:var(--creme);border-radius:20px;padding:24px}
+.card b{display:block;font-size:19px;margin-bottom:6px}
+.recurso{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;margin-top:48px}
+.recurso:nth-child(even) .mid{order:2}
+.recurso .mid{justify-self:center;width:250px;border-radius:30px;padding:10px;background:#0b2f3d}
+.recurso .mid video{width:100%;display:block;border-radius:22px}
+.tag{display:inline-block;background:#FFE3DA;color:#C2492C;font-weight:800;font-size:13px;padding:4px 12px;border-radius:999px;margin-bottom:10px;letter-spacing:.5px}
+.recurso h3{font-size:26px;line-height:1.2;margin-bottom:8px}
+.recurso p{color:var(--cinza)}
+.painel img{width:100%;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.12);margin-top:24px}
+.escuro{background:var(--azul);color:#fff}
+.escuro .lead{color:var(--creme)}
+.lista{list-style:none;padding:0;margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.lista li{padding-left:34px;position:relative}
+.lista li:before{content:"✓";position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.preco{max-width:520px;margin:0 auto;text-align:center;background:#fff;color:var(--texto);border-radius:28px;padding:36px 28px;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.preco .de{color:var(--cinza)}
+.preco .valor{font-size:64px;font-weight:800;color:var(--azul);letter-spacing:-2px;line-height:1;margin:10px 0}
+.preco .valor small{font-size:22px;letter-spacing:0}
+.preco ul{text-align:left;margin:20px 0 26px;padding-left:20px;color:var(--cinza)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+.seg .card{background:#F2F8FA}
+.seg .ic{font-size:28px}
+details{border-bottom:1px solid #E5E7EB;padding:18px 0}
+summary{font-weight:800;cursor:pointer;font-size:18px;list-style:none}
+summary:after{content:"+";float:right;color:var(--coral);font-size:24px;line-height:1}
+details[open] summary:after{content:"–"}
+details p{color:var(--cinza);margin-top:10px}
+.final{text-align:center}
+footer{background:var(--azul2);color:#9FC3CF;font-size:14px;padding:30px 0;text-align:center}
+footer a{color:#fff}
+.fixo{display:none}
+@media (max-width:820px){
+ body{font-size:16px}
+ .hero{grid-template-columns:1fr;padding:28px 20px 48px;gap:28px;text-align:center}
+ .hero h1{font-size:33px}
+ .selos{justify-content:center}
+ .fone{width:240px}
+ .dores,.seg{grid-template-columns:1fr}
+ .recurso{grid-template-columns:1fr;gap:18px;text-align:center}
+ .recurso:nth-child(even) .mid{order:0}
+ .recurso .mid{width:220px}
+ .lista{grid-template-columns:1fr}
+ h2{font-size:27px}
+ section{padding:48px 0}
+ .fixo{display:block;position:fixed;left:12px;right:12px;bottom:12px;text-align:center;z-index:9}
+ .fixo .btn{display:block}
+ footer{padding-bottom:90px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="nav"><div class="marca"><img src="assets/logo.png" alt="">GRANA EM ORDEM</div><a class="btn pq" href="#preco">Quero o meu</a></div>
+ <div class="hero">
+  <div>
+   <h1>A planilha da família que <span>se preenche sozinha</span>.</h1>
+   <p class="sub">Gastou? Lança pelo celular em 5 segundos. Joga o extrato do banco e ela separa tudo por categoria. Vê as parcelas de cada fatura e recebe um resumo no e-mail toda segunda.</p>
+   <a class="btn" href="#preco">Quero organizar meu dinheiro</a>
+   <div class="selos"><span>✓ Pagamento único, sem mensalidade</span><span>✓ Garantia de 7 dias</span><span>✓ Funciona no celular e no computador</span></div>
+  </div>
+  <div class="fone"><video src="assets/01_lancar_pelo_celular.mp4" autoplay muted loop playsinline></video></div>
+ </div>
+</header>
+
+<section>
+ <div class="w">
+  <h2>O salário cai e some. Você sabe por quê?</h2>
+  <p class="lead">Quase sempre não é falta de dinheiro. É falta de enxergar para onde ele vai. E planilha comum não ajuda, porque dá trabalho e a gente larga na segunda semana.</p>
+  <div class="dores">
+   <div class="card"><b>"Não sei onde gastei."</b>Pix, cartão, débito, dinheiro... no fim do mês ninguém lembra de nada.</div>
+   <div class="card"><b>"A fatura sempre assusta."</b>As parcelas se acumulam e você só descobre quando a fatura chega.</div>
+   <div class="card"><b>"Já tentei planilha e larguei."</b>Ficar digitando tudo cansa. Se não for fácil, não dura.</div>
+  </div>
+ </div>
+</section>
+
+<section style="background:#FAFBFC">
+ <div class="w">
+  <h2>Veja funcionando de verdade</h2>
+  <p class="lead">Nada de promessa. São gravações da planilha real, que você recebe na hora da compra.</p>
+  <div class="recurso">
+   <div class="mid"><video src="assets/01_lancar_pelo_celular.mp4" autoplay muted loop playsinline></video></div>
+   <div><span class="tag">5 SEGUNDOS</span><h3>Lança o gasto pelo celular</h3><p>Um atalho na tela do seu celular. Valor, o que foi e como pagou. Tocou em enviar, já está na planilha e o painel atualiza.</p></div>
+  </div>
+  <div class="recurso">
+   <div class="mid"><video src="assets/02_extrato_se_classifica_sozinho.mp4" autoplay muted loop playsinline></video></div>
+   <div><span class="tag">SEM DIGITAR</span><h3>Importa o extrato e separa sozinha</h3><p>Baixe o extrato ou a fatura do seu banco em CSV ou OFX (o formato que a maioria dos bancos oferece no app ou no internet banking). Ela classifica cada gasto por categoria e aprende o que você ensinar.</p></div>
+  </div>
+  <div class="recurso">
+   <div class="mid"><video src="assets/03_parcelas_na_fatura_certa.mp4" autoplay muted loop playsinline></video></div>
+   <div><span class="tag">SEM SUSTO</span><h3>Parcelas na fatura certa</h3><p>Lance a compra parcelada uma vez. A planilha mostra quanto das próximas faturas já está comprometido, mês a mês.</p></div>
+  </div>
+  <div class="recurso">
+   <div class="mid"><video src="assets/04_resumo_semanal_no_email.mp4" autoplay muted loop playsinline></video></div>
+   <div><span class="tag">TODA SEGUNDA</span><h3>Resumo no seu e-mail</h3><p>Toda segunda às 8h: quanto entrou, quanto saiu, quanto sobrou e o que passou do planejado. Sem precisar abrir a planilha.</p></div>
+  </div>
+  <div class="painel"><img src="assets/painel_google_planilhas.jpg" alt="Painel do Controle Automático no Google Planilhas" loading="lazy"></div>
+ </div>
+</section>
+
+<section class="escuro">
+ <div class="w">
+  <h2>O que você recebe</h2>
+  <p class="lead">Acesso imediato depois do pagamento, pelo e-mail e pela área de membros da Kiwify.</p>
+  <ul class="lista">
+   <li>Planilha Controle Automático no Google Planilhas (é só fazer uma cópia)</li>
+   <li>Lançamento pelo celular com atalho na tela inicial</li>
+   <li>Importação de extrato e fatura com categorias automáticas</li>
+   <li>Controle de parcelas do cartão, fatura por fatura</li>
+   <li>Painel: entrou, saiu, sobrou e quanto você ainda pode gastar por dia</li>
+   <li>Resumo semanal automático no seu e-mail</li>
+   <li>Aula "Comece aqui": ative tudo em 5 minutos</li>
+   <li>Bônus: Guia Rápido em PDF + Desafio 7 Dias para organizar a grana da casa</li>
+  </ul>
+ </div>
+</section>
+
+<section class="escuro" id="preco" style="padding-top:0">
+ <div class="w">
+  <div class="preco">
+   <div class="de">Pagamento único · sem mensalidade</div>
+   <div class="valor"><small>R$</small> 37</div>
+   <div class="de">no Pix ou no cartão</div>
+   <ul>
+    <li>Acesso imediato e para sempre</li>
+    <li>Garantia de 7 dias: não gostou, devolvemos 100%</li>
+    <li>Pagamento processado pela Kiwify, plataforma segura</li>
+   </ul>
+   <a class="btn" href="https://pay.kiwify.com.br/lQ503zX">Comprar com segurança</a>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="w">
+  <h2>Compra segura, sem pegadinha</h2>
+  <p class="lead">A gente sabe que tem muito golpe por aí, ainda mais quando o assunto é dinheiro. Então, com todas as letras:</p>
+  <div class="seg">
+   <div class="card"><div class="ic">🔒</div><b>Nunca pedimos senha</b>A planilha fica na SUA conta Google. Não pedimos senha de banco, nem acesso à sua conta, nem dados por mensagem.</div>
+   <div class="card"><div class="ic">🛡️</div><b>Pagamento pela Kiwify</b>Uma das maiores plataformas de produtos digitais do Brasil. Você recebe o comprovante e o acesso por e-mail.</div>
+   <div class="card"><div class="ic">↩️</div><b>7 dias de garantia</b>Pediu o reembolso em até 7 dias, recebe tudo de volta, direto pela Kiwify. Sem perguntas.</div>
+  </div>
+ </div>
+</section>
+
+<section style="background:#FAFBFC">
+ <div class="w">
+  <h2>Perguntas frequentes</h2>
+  <details><summary>Preciso entender de planilha?</summary><p>Não. Você faz uma cópia com um clique e segue a aula "Comece aqui", de 5 minutos. Depois é só lançar pelo celular ou importar o extrato.</p></details>
+  <details><summary>Funciona no celular?</summary><p>Sim. O lançamento é feito por um atalho na tela do celular, e você vê o painel pelo app do Google Planilhas. A importação de extrato é mais confortável no computador.</p></details>
+  <details><summary>Preciso pagar alguma coisa além dos R$ 37?</summary><p>Não. É pagamento único. Só é preciso ter uma conta Google, que é gratuita.</p></details>
+  <details><summary>Meus dados ficam com vocês?</summary><p>Não. A sua cópia fica na sua conta Google, e só você tem acesso. Nós não vemos os seus lançamentos.</p></details>
+  <details><summary>Quais bancos funcionam na importação?</summary><p>Qualquer banco que exporte o extrato ou a fatura em CSV ou OFX, que é o formato oferecido pela maioria dos bancos no app ou no internet banking. O que a planilha não reconhecer, você ensina uma vez e ela aprende.</p></details>
+  <details><summary>E se eu não gostar?</summary><p>Você tem 7 dias de garantia. Pede o reembolso pela Kiwify e recebe 100% do valor.</p></details>
+ </div>
+</section>
+
+<section class="final">
+ <div class="w">
+  <h2>Comece hoje e veja para onde vai o seu dinheiro</h2>
+  <p class="lead" style="margin:0 auto 26px">R$ 37 uma vez só. Menos do que um delivery.</p>
+  <a class="btn" href="https://pay.kiwify.com.br/lQ503zX">Quero o Controle Automático</a>
+ </div>
+</section>
+
+<footer>
+ <div class="w">Grana em Ordem · Organize o dinheiro da casa sem economês<br>
+ Instagram e TikTok <a href="https://www.instagram.com/granaemordem_oficial/">@granaemordem_oficial</a> · Contato: <a href="mailto:granaemordem.oficial@gmail.com">granaemordem.oficial@gmail.com</a></div>
+</footer>
+<div class="fixo"><a class="btn" href="#preco">Quero por R$ 37</a></div>
+</body>
+</html>
