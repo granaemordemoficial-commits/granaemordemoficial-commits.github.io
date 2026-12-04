@@ -27,7 +27,7 @@ header{background:var(--azul);color:#fff}
 .hero h1 span{color:var(--coral)}
 .hero p.sub{color:var(--creme);font-size:19px;margin:18px 0 26px}
 .selos{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:20px;color:#CFE3EA;font-size:14px}
-.fone{justify-self:center;width:290px;border-radius:38px;padding:12px;background:#0b2f3d;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.fone{justify-self:center;width:340px;border-radius:38px;padding:12px;background:#0b2f3d;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .fone video{width:100%;display:block;border-radius:28px}
 section{padding:64px 0}
 h2{font-size:32px;line-height:1.15;letter-spacing:-.5px;margin-bottom:14px}
@@ -37,8 +37,10 @@ h2{font-size:32px;line-height:1.15;letter-spacing:-.5px;margin-bottom:14px}
 .card b{display:block;font-size:19px;margin-bottom:6px}
 .recurso{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;margin-top:48px}
 .recurso:nth-child(even) .mid{order:2}
-.recurso .mid{justify-self:center;width:250px;border-radius:30px;padding:10px;background:#0b2f3d}
+.recurso .mid{justify-self:center;width:400px;border-radius:30px;padding:10px;background:#0b2f3d;position:relative}
 .recurso .mid video{width:100%;display:block;border-radius:22px}
+video{cursor:zoom-in}
+.mid:after,.fone:after{content:"🔍 toque no vídeo para ampliar";display:block;text-align:center;color:#CFE3EA;font-size:13px;padding:8px 0 2px}
 .tag{display:inline-block;background:#FFE3DA;color:#C2492C;font-weight:800;font-size:13px;padding:4px 12px;border-radius:999px;margin-bottom:10px;letter-spacing:.5px}
 .recurso h3{font-size:26px;line-height:1.2;margin-bottom:8px}
 .recurso p{color:var(--cinza)}
@@ -70,11 +72,11 @@ footer a{color:#fff}
  .hero{grid-template-columns:1fr;padding:28px 20px 48px;gap:28px;text-align:center}
  .hero h1{font-size:33px}
  .selos{justify-content:center}
- .fone{width:240px}
+ .fone{width:min(86vw,340px)}
  .dores,.seg{grid-template-columns:1fr}
  .recurso{grid-template-columns:1fr;gap:18px;text-align:center}
  .recurso:nth-child(even) .mid{order:0}
- .recurso .mid{width:220px}
+ .recurso .mid{width:min(92vw,360px)}
  .lista{grid-template-columns:1fr}
  h2{font-size:27px}
  section{padding:48px 0}
@@ -204,5 +206,14 @@ footer a{color:#fff}
  Instagram e TikTok <a href="https://www.instagram.com/granaemordem_oficial/">@granaemordem_oficial</a> · Contato: <a href="mailto:granaemordem.oficial@gmail.com">granaemordem.oficial@gmail.com</a></div>
 </footer>
 <div class="fixo"><a class="btn" href="#preco">Quero por R$ 37</a></div>
+<script>
+document.querySelectorAll('video').forEach(function (v) {
+  v.addEventListener('click', function () {
+    if (v.requestFullscreen) v.requestFullscreen();
+    else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen();
+    else if (v.webkitRequestFullscreen) v.webkitRequestFullscreen();
+  });
+});
+</script>
 </body>
 </html>
