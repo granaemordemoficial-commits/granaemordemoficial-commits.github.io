@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sai do Vermelho · Grana em Ordem</title>
+<meta name="description" content="Descubra o dia exato em que você sai do vermelho e o caminho até lá. Diagnóstico grátis em 2 minutos, sem CPF e sem senha.">
+<meta property="og:title" content="Sai do Vermelho · Descubra a sua Data da Liberdade">
+<meta property="og:description" content="Em 2 minutos, grátis e sem CPF: o dia exato em que você sai do vermelho.">
+<meta property="og:image" content="assets/s1_liberdade.jpg">
+<link rel="icon" href="../icon-192.png">
+<style>
+:root{--azul:#0E4D64;--azul2:#0A3A4C;--coral:#FF7A59;--creme:#FFF4E6;--texto:#1F2A30;--cinza:#5B6B73;--verde:#1F9D68}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--texto);background:#fff;line-height:1.55;font-size:17px}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+header{background:linear-gradient(160deg,var(--azul),var(--azul2));color:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;max-width:1040px;margin:0 auto}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.5px}
+.marca img{width:34px;height:34px;border-radius:50%}
+.btn{display:inline-block;background:var(--coral);color:#fff;text-decoration:none;font-weight:800;padding:16px 28px;border-radius:999px;font-size:18px;box-shadow:0 6px 18px rgba(255,122,89,.35);text-align:center}
+.btn.claro{background:#fff;color:var(--azul);box-shadow:none}
+.btn.pq{padding:10px 18px;font-size:15px;box-shadow:none}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:40px 20px 60px;max-width:1040px;margin:0 auto}
+.hero h1{font-size:46px;line-height:1.08;letter-spacing:-1px}
+.hero h1 span{color:#FFC6B5}
+.hero p.sub{color:#E3F0F4;font-size:19px;margin:18px 0 26px}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.selos{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:20px;color:#CFE3EA;font-size:14px}
+.tela{justify-self:center;width:100%;max-width:330px;border-radius:30px;box-shadow:0 24px 60px rgba(0,0,0,.35);display:block}
+section{padding:64px 0}
+h2{font-size:34px;line-height:1.15;letter-spacing:-.5px;margin-bottom:14px}
+.lead{color:var(--cinza);font-size:18px;max-width:720px}
+.choque{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px}
+.choque div{border-radius:22px;padding:26px}
+.choque .ruim{background:#FFEDE7}
+.choque .bom{background:#E3F5EC}
+.choque b{display:block;font-size:40px;line-height:1.1;letter-spacing:-1px}
+.choque .ruim b{color:#C2492C}.choque .bom b{color:var(--verde)}
+.recurso{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center;margin-top:56px}
+.recurso:nth-of-type(even) .img{order:2}
+.recurso img{width:100%;max-width:340px;display:block;margin:0 auto;border-radius:26px;box-shadow:0 16px 40px rgba(14,77,100,.22)}
+.tag{display:inline-block;background:#FFE3DA;color:#C2492C;font-weight:800;font-size:13px;padding:4px 12px;border-radius:999px;margin-bottom:10px;letter-spacing:.5px}
+.recurso h3{font-size:28px;line-height:1.2;margin-bottom:8px}
+.recurso p{color:var(--cinza)}
+.escuro{background:var(--azul);color:#fff}
+.escuro .lead{color:var(--creme)}
+.lista{list-style:none;padding:0;margin-top:22px;display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.lista li{padding-left:34px;position:relative}
+.lista li:before{content:"✓";position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
+.preco{max-width:520px;margin:0 auto;text-align:center;background:#fff;color:var(--texto);border-radius:28px;padding:36px 28px;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.preco .de{color:var(--cinza)}
+.preco .valor{font-size:68px;font-weight:900;color:var(--azul);letter-spacing:-2px;line-height:1;margin:10px 0}
+.preco .valor small{font-size:22px;letter-spacing:0}
+.preco ul{text-align:left;margin:20px 0 22px;padding-left:20px;color:var(--cinza)}
+.combo{background:var(--creme);border-radius:16px;padding:14px;margin-top:18px;font-size:15px;text-align:left}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+.card{background:#F2F8FA;border-radius:20px;padding:24px}
+.card b{display:block;font-size:19px;margin-bottom:6px}
+.card .ic{font-size:28px}
+.partilha{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;align-items:center}
+.partilha img{width:100%;max-width:320px;border-radius:20px;display:block;margin:0 auto;box-shadow:0 16px 40px rgba(0,0,0,.18)}
+details{border-bottom:1px solid #E5E7EB;padding:18px 0}
+summary{font-weight:800;cursor:pointer;font-size:18px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:var(--coral);font-size:24px;line-height:1}
+details[open] summary:after{content:"–"}
+details p{color:var(--cinza);margin-top:10px}
+.final{text-align:center}
+footer{background:var(--azul2);color:#9FC3CF;font-size:14px;padding:30px 0;text-align:center}
+footer a{color:#fff}
+.fixo{display:none}
+@media (max-width:820px){
+ body{font-size:16px}
+ .w{padding:0 16px}
+ .hero{grid-template-columns:1fr;padding:24px 16px 44px;gap:28px;text-align:center}
+ .hero h1{font-size:34px}
+ .ctas{justify-content:center}.ctas .btn{width:100%}
+ .selos{justify-content:center}
+ .tela{max-width:300px}
+ .choque,.seg,.partilha{grid-template-columns:1fr}
+ .choque b{font-size:32px}
+ .recurso{grid-template-columns:1fr;gap:20px;text-align:center;margin-top:44px}
+ .recurso:nth-of-type(even) .img{order:0}
+ .recurso img{max-width:300px}
+ .lista{grid-template-columns:1fr}
+ h2{font-size:28px}
+ section{padding:48px 0}
+ .partilha{text-align:center}
+ .fixo{display:block;position:fixed;left:12px;right:12px;bottom:12px;z-index:9}
+ .fixo .btn{display:block}
+ footer{padding-bottom:90px}
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="nav"><div class="marca"><img src="assets/logo.png" alt="">GRANA EM ORDEM</div><a class="btn pq" href="../">Diagnóstico grátis</a></div>
+ <div class="hero">
+  <div>
+   <h1>Descubra o dia exato em que você <span>sai do vermelho</span>.</h1>
+   <p class="sub">Coloque suas dívidas, diga quanto cabe no mês e veja a sua Data da Liberdade em 2 minutos. Depois, siga o caminho mais rápido até lá, mês a mês.</p>
+   <div class="ctas"><a class="btn" href="../">Descobrir minha data grátis</a><a class="btn claro" href="#preco">Ver o plano completo</a></div>
+   <div class="selos"><span>🔒 Sem CPF e sem senha</span><span>📱 Funciona no celular</span><span>✓ Diagnóstico 100% grátis</span></div>
+  </div>
+  <img class="tela" src="assets/s1_liberdade.jpg" alt="Tela do app mostrando a Data da Liberdade">
+ </div>
+</header>
+
+<section>
+ <div class="w">
+  <h2>Pagar só o mínimo é o jeito mais caro de sair das dívidas.</h2>
+  <p class="lead">Num exemplo comum, com cartão, cheque especial, crediário e um empréstimo somando R$ 12.400:</p>
+  <div class="choque">
+   <div class="ruim"><span>Pagando só o mínimo</span><b>2 anos e 5 meses</b><span>e mais de R$ 10 mil de juros</span></div>
+   <div class="bom"><span>Seguindo o plano do app</span><b>1 ano e 4 meses</b><span>e uns R$ 3 mil a menos de juros</span></div>
+  </div>
+  <p class="lead" style="margin-top:18px">A diferença: R$ 240 a mais por mês, colocados na dívida certa, na ordem certa. É isso que o app calcula para você, mês a mês.</p>
+ </div>
+</section>
+
+<section style="background:#FAFBFC;padding-top:40px">
+ <div class="w">
+  <h2>Um app de verdade, não mais uma planilha</h2>
+  <p class="lead">Abre no celular, com ícone na tela inicial, e funciona até sem internet.</p>
+  <div class="recurso"><div class="img"><img src="assets/s1_liberdade.jpg" alt="Data da Liberdade e modo turbo" loading="lazy"></div><div><span class="tag">GRÁTIS</span><h3>Data da Liberdade + modo turbo</h3><p>Veja o mês em que você zera tudo, com contagem regressiva. Arraste o modo turbo e veja a data chegar mais perto se sobrar R$ 50 ou R$ 100 a mais.</p></div></div>
+  <div class="recurso"><div class="img"><img src="assets/s2_plano.jpg" alt="Plano mês a mês" loading="lazy"></div><div><span class="tag">PLANO COMPLETO</span><h3>Quanto pagar em cada dívida, todo mês</h3><p>Bola de neve ou avalanche: o app compara, mostra quanto cada caminho economiza e monta o plano mês a mês, com a comemoração de cada dívida zerada.</p></div></div>
+  <div class="recurso"><div class="img"><img src="assets/s3_acordo.jpg" alt="Simulador de acordo" loading="lazy"></div><div><span class="tag">PLANO COMPLETO</span><h3>Simulador de acordo + mensagem pronta</h3><p>O banco ofereceu um acordo? Descubra na hora se vale a pena, quanto você economiza e quantos meses ganha. E mande a contraproposta com mensagens prontas para o WhatsApp.</p></div></div>
+  <div class="recurso"><div class="img"><img src="assets/s4_progresso.jpg" alt="Progresso e conquistas" loading="lazy"></div><div><span class="tag">PLANO COMPLETO</span><h3>Progresso, conquistas e lembretes</h3><p>Registre cada pagamento e veja a barra andar. Ganhe conquistas no caminho e coloque os vencimentos na agenda do celular, com aviso um dia antes.</p></div></div>
+ </div>
+</section>
+
+<section>
+ <div class="w partilha">
+  <img src="assets/s5_card.jpg" alt="Card de progresso para compartilhar" loading="lazy">
+  <div><h2>Comemore sem expor os seus números</h2><p class="lead">O app gera um card com a sua porcentagem quitada e a sua Data da Liberdade, pronto para o Stories ou o status. Nenhum valor aparece.</p></div>
+ </div>
+</section>
+
+<section class="escuro">
+ <div class="w">
+  <h2>O que vem no plano completo</h2>
+  <ul class="lista">
+   <li>App Sai do Vermelho completo, para instalar no celular</li>
+   <li>Plano mês a mês com a ordem de ataque das dívidas</li>
+   <li>Comparação bola de neve x avalanche, com os seus números</li>
+   <li>Simulador de acordo para saber se a proposta vale a pena</li>
+   <li>Mensagens prontas para negociar pelo WhatsApp</li>
+   <li>Lembretes de vencimento na agenda do celular</li>
+   <li>Progresso, conquistas e card para compartilhar</li>
+   <li>Juros de cartão, cheque especial e crediário já sugeridos</li>
+  </ul>
+ </div>
+</section>
+
+<section class="escuro" id="preco" style="padding-top:0">
+ <div class="w">
+  <div class="preco">
+   <div class="de">Pagamento único · sem mensalidade</div>
+   <div class="valor"><small>R$</small> 27</div>
+   <div class="de">no Pix ou no cartão</div>
+   <ul>
+    <li>Acesso imediato, para sempre</li>
+    <li>Garantia de 7 dias: não gostou, devolvemos 100%</li>
+    <li>Pagamento processado pela Kiwify</li>
+   </ul>
+   <a class="btn" href="https://pay.kiwify.com.br/IONNKCa" style="display:block">Quero sair do vermelho</a>
+   <div class="combo">💡 <b>No checkout:</b> leve também o <b>Controle Automático</b>, a planilha que se preenche sozinha, por só +R$ 20. Sai do vermelho e mantém a grana em ordem.</div>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="w">
+  <h2>Compra segura, sem pegadinha</h2>
+  <p class="lead">Tem muito golpe com renegociação de dívida por aí. Então, com todas as letras:</p>
+  <div class="seg">
+   <div class="card"><div class="ic">🔒</div><b>Não pedimos CPF nem senha</b>O app funciona sem cadastro. Suas dívidas ficam salvas só no seu celular. Nós não vemos nada.</div>
+   <div class="card"><div class="ic">🚫</div><b>Não somos banco</b>Não emprestamos dinheiro e não negociamos no seu nome. O app ensina você a negociar pelos canais oficiais.</div>
+   <div class="card"><div class="ic">↩️</div><b>7 dias de garantia</b>Pagamento pela Kiwify. Pediu reembolso em até 7 dias, recebe tudo de volta.</div>
+  </div>
+ </div>
+</section>
+
+<section style="background:#FAFBFC">
+ <div class="w">
+  <h2>Perguntas frequentes</h2>
+  <details><summary>Preciso baixar algo na loja de apps?</summary><p>Não. Você abre o link e toca em "Adicionar à tela inicial". O ícone aparece no celular como qualquer app e funciona até sem internet.</p></details>
+  <details><summary>Funciona no iPhone?</summary><p>Sim. No iPhone, abra pelo Safari e toque em Compartilhar > Adicionar à Tela de Início. No Android, pelo Chrome, nos 3 pontinhos > Adicionar à tela inicial.</p></details>
+  <details><summary>O diagnóstico é grátis mesmo?</summary><p>Sim. A Data da Liberdade, o modo turbo e a comparação com o pagamento mínimo são grátis, sem cadastro. O plano completo, com plano mês a mês, simulador de acordo, lembretes e conquistas, custa R$ 27 uma vez só.</p></details>
+  <details><summary>Vou ter que digitar tudo de novo depois de comprar?</summary><p>Não. Se você fez o diagnóstico no mesmo celular, suas dívidas já aparecem no plano completo.</p></details>
+  <details><summary>Meus dados ficam com vocês?</summary><p>Não. Tudo fica salvo só no seu aparelho. Você pode salvar uma cópia de segurança para trocar de celular.</p></details>
+  <details><summary>Os juros do app são os do meu contrato?</summary><p>O app já sugere a média do mercado para cada tipo de dívida, e você pode trocar pelo valor do seu contrato ou da sua fatura. Quanto mais certo o número, mais certa a sua data.</p></details>
+ </div>
+</section>
+
+<section class="final">
+ <div class="w">
+  <h2>Comece descobrindo a sua data. É grátis.</h2>
+  <p class="lead" style="margin:0 auto 26px">2 minutos, sem CPF e sem cadastro.</p>
+  <a class="btn" href="../">Descobrir minha Data da Liberdade</a>
+ </div>
+</section>
+
+<footer>
+ <div class="w">Grana em Ordem · Organize o dinheiro da casa sem economês<br>
+ Instagram e TikTok <a href="https://www.instagram.com/granaemordem_oficial/">@granaemordem_oficial</a> · Contato: <a href="mailto:granaemordem.oficial@gmail.com">granaemordem.oficial@gmail.com</a><br>
+ O Sai do Vermelho é uma ferramenta de organização. Não é instituição financeira e não oferece crédito.</div>
+</footer>
+<div class="fixo"><a class="btn" href="#preco">Plano completo · R$ 27</a></div>
+</body>
+</html>
