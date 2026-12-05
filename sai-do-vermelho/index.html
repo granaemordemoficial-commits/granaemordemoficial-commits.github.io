@@ -209,7 +209,7 @@ function tDiag(){
   return topo('Quais são as suas dívidas?','Passo 1 de 2 · coloque uma por vez')+'<div class="pad" style="margin-top:-6px">'+pz+
   (S.dividas.length?'<div class="card"><h3>Suas dívidas ('+S.dividas.length+')</h3>'+lista+'</div>':'')+
   '<div class="card"><h3>'+(ed&&ed.id?'Editar dívida':'Nova dívida')+'</h3><label>Tipo</label><div class="chips">'+TIPOS.map(function(t){return'<span class="chip'+(f.tipo===t.k?' on':'')+'" data-tipo="'+t.k+'">'+t.ic+' '+t.n+'</span>'}).join('')+'</div>'+
-  '<label>Nome (para você reconhecer)</label><input id="fNome" placeholder="Ex.: Cartão Nubank" value="'+esc(f.nome)+'">'+
+  '<label>Nome (para você reconhecer)</label><input id="fNome" placeholder="Ex.: Cartão de crédito" value="'+esc(f.nome)+'">'+
   '<div class="linha"><div><label>Quanto deve hoje</label><input id="fSaldo" inputmode="decimal" placeholder="R$ 0,00" value="'+(f.saldo!==''?String(f.saldo).replace('.',','):'')+'"></div><div><label>Parcela mínima</label><input id="fMin" inputmode="decimal" placeholder="R$ 0,00" value="'+(f.minimo!==''?String(f.minimo).replace('.',','):'')+'"></div></div>'+
   '<div class="linha"><div><label>Juros ao mês (%)</label><input id="fJur" inputmode="decimal" value="'+(f.juros!==''?String(+(f.juros*100).toFixed(2)).replace('.',','):String(tipo(f.tipo).j*100).replace('.',','))+'"></div><div><label>Dia do vencimento</label><input id="fDia" inputmode="numeric" placeholder="Ex.: 10" value="'+(f.dia||'')+'"></div></div>'+
   '<p class="mut mt">Não sabe os juros? Deixamos a média do mercado para esse tipo. Se tiver o contrato ou a fatura, confira lá.</p>'+
@@ -310,8 +310,8 @@ function lerForm(){var t=(ed&&ed.tipo)||'rotativo';return{tipo:t,nome:document.g
 var A={
  comecar:function(){aba='diag';passo=1;ed=null;render()},
  exemplo:function(){S=novo();S.dividas=[
-  {id:'a',tipo:'rotativo',nome:'Cartão Nubank',saldo:3200,inicial:3200,minimo:320,juros:.14,dia:10},
-  {id:'b',tipo:'cheque',nome:'Cheque especial Itaú',saldo:1800,inicial:1800,minimo:180,juros:.08,dia:5},
+  {id:'a',tipo:'rotativo',nome:'Cartão de crédito',saldo:3200,inicial:3200,minimo:320,juros:.14,dia:10},
+  {id:'b',tipo:'cheque',nome:'Cheque especial',saldo:1800,inicial:1800,minimo:180,juros:.08,dia:5},
   {id:'c',tipo:'crediario',nome:'Crediário da loja',saldo:900,inicial:900,minimo:150,juros:.07,dia:15},
   {id:'d',tipo:'emprestimo',nome:'Empréstimo pessoal',saldo:6500,inicial:6500,minimo:410,juros:.045,dia:20}];S.orc=1300;salvar();ganhar('diag');aba='inicio';render()},
  addDiv:function(){var f=lerForm();if(!f.saldo){toast('Coloque quanto você deve hoje');return}if(!f.nome)f.nome=tipo(f.tipo).n;if(!f.minimo)f.minimo=Math.max(30,Math.round(f.saldo*0.05));
