@@ -214,7 +214,7 @@ function tDiag(){
   '<div class="linha"><div><label>Juros ao mês (%)</label><input id="fJur" inputmode="decimal" value="'+(f.juros!==''?String(+(f.juros*100).toFixed(2)).replace('.',','):String(+(tipo(f.tipo).j*100).toFixed(2)).replace('.',','))+'"></div><div><label>Dia do vencimento</label><input id="fDia" inputmode="numeric" placeholder="Ex.: 10" value="'+(f.dia||'')+'"></div></div>'+
   '<p class="mut mt">Não sabe os juros? Deixamos a média do mercado para esse tipo. Se tiver o contrato ou a fatura, confira lá.</p>'+
   '<button class="btn mt" data-a="addDiv">'+(ed&&ed.id?'Salvar alteração':'+ Adicionar dívida')+'</button></div>'+
-  (S.dividas.length?'<button class="btn verde" data-a="passo2">Pronto, próximo passo →</button>':'')+'</div>';}
+  (S.dividas.length?'<button class="btn verde" data-a="passo2">Pronto, próximo passo →</button>':'')+(S.dividas.length&&S.orc?'<button class="btn sec mt" data-a="voltarRes">← Voltar para a minha data</button>':'')+'</div>';}
  var smin=S.dividas.reduce(function(s,d){return s+d.minimo},0),sug=Math.max(S.orc||0,Math.ceil(smin*1.15/10)*10);
  return topo('Quanto cabe no seu mês para as dívidas?','Passo 2 de 2')+'<div class="pad" style="margin-top:-6px">'+pz+
  '<div class="card"><p>Só as parcelas mínimas somam <b>'+brl(smin)+'</b> por mês.</p><label>Quanto você consegue pagar por mês, no total?</label><input id="fOrc" inputmode="decimal" value="'+String(sug).replace('.',',')+'">'+
@@ -228,10 +228,11 @@ function tInicio(){
  var ganho=r0.meses-r.meses,ecoT=r0.juros-r.juros,mi=soMinimo();
  var alvo=r.dividas.filter(function(x){return x.saldo>=0})[0];
  var anos=Math.floor(r.meses/12),mm=r.meses%12;
- return topo('Sua Data da Liberdade',S.dividas.length+' dívidas · '+brl(S.dividas.reduce(function(s,d){return s+d.saldo},0))+' no total')+'<div class="pad" style="margin-top:-6px">'+
+ return topo('Sua Data da Liberdade',S.dividas.length+(S.dividas.length===1?' dívida':' dívidas')+' · '+brl(S.dividas.reduce(function(s,d){return s+d.saldo},0))+' no total')+'<div class="pad" style="margin-top:-6px">'+
+ '<button class="btn sec" data-a="editar" style="margin-bottom:12px">✎ Adicionar ou mudar dívidas</button>'+
  (r.avisos.length?'<div class="aviso">⚠️ '+r.avisos.join('<br>⚠️ ')+'</div>':'')+
  '<div class="hero"><div class="rot">Você sai do vermelho em</div><div class="data">'+(r.ok?cap(nomeMes(r.meses)):'—')+'</div>'+
- (r.ok?'<div class="cont"><div><b>'+anos+'</b><span>'+(anos===1?'ano':'anos')+'</span></div><div><b>'+mm+'</b><span>'+(mm===1?'mês':'meses')+'</span></div><div><b>'+dias.toLocaleString('pt-BR')+'</b><span>dias ao todo</span></div></div>'+(mi.meses>r.meses?'<p style="margin-top:12px;font-size:14px;color:#FFC6B5">Pagando só o mínimo: '+(mi.ok?tempo(mi.meses):'nunca termina')+' e '+brl0(mi.juros)+' de juros. Com o plano: '+brl0(r.juros)+'.</p>':''):'')+
+ (r.ok?'<div class="cont"><div><b>'+anos+'</b><span>'+(anos===1?'ano':'anos')+'</span></div><div><b>'+mm+'</b><span>'+(mm===1?'mês':'meses')+'</span></div><div><b>'+dias.toLocaleString('pt-BR')+'</b><span>dias ao todo</span></div></div>'+(mi.meses>r.meses?'<p style="margin-top:12px;font-size:14px;color:#FFC6B5">Pagando só o mínimo: '+(mi.ok?tempo(mi.meses):'nunca termina')+' e '+brl0(mi.juros)+' de juros. '+(mi.juros-r.juros>=1?'Com o plano: '+brl0(r.juros)+'.':'Com o plano você sai '+tempo(mi.meses-r.meses)+' antes.')+'</p>':''):'')+
  '<div class="turbo"><b>🚀 Modo turbo:</b> e se sobrar um pouco a mais por mês?<input type="range" id="turbo" min="0" max="'+Math.max(500,Math.ceil(S.orc/100)*100)+'" step="25" value="'+S.turbo+'"><div style="display:flex;justify-content:space-between;font-size:14px"><span>+ <b id="tv">'+brl0(S.turbo)+'</b>/mês</span><span class="ganho" id="tg">'+(S.turbo&&ganho>0?ganho+' meses antes · '+brl0(ecoT)+' a menos de juros':'arraste para ver')+'</span></div></div></div>'+
  '<div class="card mt"><h3>Qual caminho você prefere?</h3><div class="met"><div class="op'+(S.met==='neve'?' on':'')+'" data-met="neve"><b>⛄ Bola de neve</b><span class="mut">Menor dívida primeiro</span><div class="v">1ª vitória: '+(primeira(neve)?'mês '+primeira(neve):'—')+'</div><span class="mut">Juros: '+brl0(neve.juros)+'</span></div><div class="op'+(S.met==='avalanche'?' on':'')+'" data-met="avalanche"><b>🏔️ Avalanche</b><span class="mut">Juros mais alto primeiro</span><div class="v">'+(eco>1?'Economiza '+brl0(eco):(eco<-1?'Custa '+brl0(-eco)+' a mais':'Mesmo custo'))+'</div><span class="mut">Juros: '+brl0(ava.juros)+'</span></div></div>'+
  '<p class="mut mt">'+(eco<-1?'Nas suas dívidas, a bola de neve sai mais barata. Por lei, os juros do rotativo e do parcelamento da fatura não podem passar do valor da dívida, então atacar primeiro a taxa mais alta não compensa aqui.':eco>1?'A avalanche paga menos juros. A bola de neve dá a primeira vitória mais cedo, o que ajuda a não desistir. As duas funcionam: escolha a que você vai seguir.':'Nas suas dívidas, os dois caminhos custam quase o mesmo. Vá de bola de neve para comemorar vitórias mais cedo.')+'</p></div>'+
@@ -332,6 +333,7 @@ var A={
   var b=new Blob([L.join('\r\n')],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lembretes-sai-do-vermelho.ics';a.click();ganhar('lem');toast('Abra o arquivo baixado para adicionar à agenda')},
  exp:function(){var b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sai-do-vermelho-copia.json';a.click()},
  editar:function(){aba='diag';passo=1;ed=null;render()},
+ voltarRes:function(){ed=null;aba='inicio';render()},
  zerar:function(){if(!confirmar())return;S=novo();salvar();aba='boas';render()}};
 var zc=0;function confirmar(){zc++;if(zc<2){toast('Toque de novo para confirmar');setTimeout(function(){zc=0},3000);return false}zc=0;return true}
 
