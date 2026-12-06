@@ -104,6 +104,7 @@ canvas{max-width:100%;border-radius:14px;display:block;margin:10px auto}
 .esconde{display:none!important}
 .selo{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--cinza);margin-top:10px}
 </style>
+<script data-goatcounter="https://granaemordem.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="app" id="app"></div>
@@ -237,7 +238,7 @@ function tInicio(){
  '<div class="card mt"><h3>Qual caminho você prefere?</h3><div class="met"><div class="op'+(S.met==='neve'?' on':'')+'" data-met="neve"><b>⛄ Bola de neve</b><span class="mut">Menor dívida primeiro</span><div class="v">1ª vitória: '+(primeira(neve)?'mês '+primeira(neve):'—')+'</div><span class="mut">Juros: '+brl0(neve.juros)+'</span></div><div class="op'+(S.met==='avalanche'?' on':'')+'" data-met="avalanche"><b>🏔️ Avalanche</b><span class="mut">Juros mais alto primeiro</span><div class="v">'+(eco>1?'Economiza '+brl0(eco):(eco<-1?'Custa '+brl0(-eco)+' a mais':'Mesmo custo'))+'</div><span class="mut">Juros: '+brl0(ava.juros)+'</span></div></div>'+
  '<p class="mut mt">'+(eco<-1?'Nas suas dívidas, a bola de neve sai mais barata. Por lei, os juros do rotativo e do parcelamento da fatura não podem passar do valor da dívida, então atacar primeiro a taxa mais alta não compensa aqui.':eco>1?'A avalanche paga menos juros. A bola de neve dá a primeira vitória mais cedo, o que ajuda a não desistir. As duas funcionam: escolha a que você vai seguir.':'Nas suas dívidas, os dois caminhos custam quase o mesmo. Vá de bola de neve para comemorar vitórias mais cedo.')+'</p></div>'+
  (alvo?'<div class="card"><h3>🎯 Seu foco agora</h3><div class="divida alvo"><div class="ordem">1</div><div class="info"><div class="nome">'+esc(alvo.nome)+'</div><div class="mut">Pague o mínimo em todas e jogue o resto aqui. Ela zera em <b>'+cap(nomeMes(alvo.mq||r.meses))+'</b>.</div></div></div><button class="btn sec mt" data-t2="plano">Ver o plano mês a mês</button></div>':'')+
- '<button class="btn sec mt" data-a="share">📲 Compartilhar minha Data da Liberdade</button>'+(PAGO?'':'<div class="card mt" style="border:2px solid var(--coral)"><h3>🔓 Desbloqueie o caminho completo</h3><p class="mut">Plano mês a mês, simulador de acordo com mensagens prontas, lembretes na agenda e acompanhamento com conquistas.</p><a class="btn mt" href="'+OFERTA+'">Ver o plano completo · R$ 27</a></div>')+'<div class="card mt"><h3>Dá para chegar antes</h3><p class="mut">Negociar a dívida de juros mais altos costuma ser o atalho mais forte. Simule um acordo e receba a mensagem pronta para mandar ao banco.</p><button class="btn mt" data-t2="negociar">Simular um acordo</button></div></div>';}
+ '<button class="btn sec mt" data-a="share">📲 Compartilhar minha Data da Liberdade</button>'+(PAGO?'':'<div class="card mt" style="border:2px solid var(--coral)"><h3>🔓 Desbloqueie o caminho completo</h3><p class="mut">Plano mês a mês, simulador de acordo com mensagens prontas, lembretes na agenda e acompanhamento com conquistas.</p><a class="btn mt" data-goatcounter-click="clique-app-para-oferta" href="'+OFERTA+'">Ver o plano completo · R$ 27</a></div>')+'<div class="card mt"><h3>Dá para chegar antes</h3><p class="mut">Negociar a dívida de juros mais altos costuma ser o atalho mais forte. Simule um acordo e receba a mensagem pronta para mandar ao banco.</p><button class="btn mt" data-t2="negociar">Simular um acordo</button></div></div>';}
 function tempo(m){var a=Math.floor(m/12),b=m%12;return(a?a+(a>1?' anos':' ano'):'')+(a&&b?' e ':'')+(b?b+(b>1?' meses':' mês'):'')}
 function soMinimo(){var r={meses:0,juros:0,ok:true};S.dividas.forEach(function(d){if(d.saldo<=0)return;var x=simular([d],d.minimo,'neve');r.juros+=x.juros;r.meses=Math.max(r.meses,x.meses);if(!x.ok)r.ok=false});return r}
 var BLOQ={plano:['🗓️','Seu plano mês a mês','Quanto pagar em cada dívida, todo mês, até a sua Data da Liberdade. Com a ordem de ataque e a comemoração de cada dívida zerada.'],
@@ -309,7 +310,7 @@ function tMais(){return topo('Mais opções')+'<div class="pad" style="margin-to
 /* ===== Ações ===== */
 function lerForm(){var t=(ed&&ed.tipo)||'rotativo';return{tipo:t,nome:document.getElementById('fNome').value.trim(),saldo:num(document.getElementById('fSaldo').value),minimo:num(document.getElementById('fMin').value),juros:num(document.getElementById('fJur').value)/100,dia:Math.min(31,Math.max(0,parseInt(document.getElementById('fDia').value)||0))}}
 var A={
- comecar:function(){aba='diag';passo=1;ed=null;render()},
+ comecar:function(){aba='diag';passo=1;ed=null;render();try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'evento-comecou-teste',title:'evento-comecou-teste',event:true})}catch(e){}},
  exemplo:function(){S=novo();S.dividas=[
   {id:'a',tipo:'rotativo',nome:'Cartão de crédito',saldo:3200,inicial:3200,minimo:320,juros:.14,dia:10},
   {id:'b',tipo:'cheque',nome:'Cheque especial',saldo:1800,inicial:1800,minimo:180,juros:.08,dia:5},
@@ -319,7 +320,7 @@ var A={
   if(ed&&ed.id){var d=S.dividas.filter(function(x){return x.id===ed.id})[0];var dif=f.saldo-d.saldo;Object.assign(d,f);d.inicial=Math.max(d.inicial+dif,f.saldo)}else{f.id=Date.now().toString(36);f.inicial=f.saldo;S.dividas.push(f)}
   ed=null;salvar();render()},
  passo1:function(){passo=1;render()},passo2:function(){passo=2;render()},
- calcular:function(){var o=num(document.getElementById('fOrc').value);if(!o){toast('Coloque um valor por mês');return}S.orc=o;salvar();ganhar('diag');aba='inicio';render();setTimeout(confete,200)},
+ calcular:function(){var o=num(document.getElementById('fOrc').value);if(!o){toast('Coloque um valor por mês');return}S.orc=o;salvar();ganhar('diag');aba='inicio';render();setTimeout(confete,200);try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'evento-data-calculada-gratis',title:'evento-data-calculada-gratis',event:true})}catch(e){}},
  simAc:function(){render()},
  pagar:function(){var id=document.getElementById('pDiv').value,v=num(document.getElementById('pV').value);if(!v){toast('Coloque o valor pago');return}var d=S.dividas.filter(function(x){return x.id===id})[0];d.saldo=Math.max(0,d.saldo-v);S.pagos.push({id:id,v:v,t:Date.now()});salvar();toast('Pagamento registrado! Faltam '+brl0(d.saldo));checar();render()},
  share:function(){var c=document.getElementById('card');if(!c){c=document.createElement('canvas');c.width=1080;c.height=1350;desenharCard(c)}c.toBlob(function(b){var f=new File([b],'sai-do-vermelho.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:'Descubra a sua Data da Liberdade de graça: '+location.origin+'/sai-do-vermelho/'}).catch(function(){})}else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sai-do-vermelho.png';a.click()}})},
