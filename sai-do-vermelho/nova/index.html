@@ -142,7 +142,7 @@ function cab(t,sub,p){return'<div class="cab">'+(p?'<div class="prog">'+[1,2].ma
 function tInicio(){ev('tela_vista',true);
  return topo()+cab('Organize suas dívidas com um plano simples.','Simule quando elas podem acabar e se uma proposta de acordo cabe no seu bolso. Grátis, sem CPF e sem cadastro.')+
  '<div class="pad"><button class="btn" data-a="comecar">Começar minha simulação</button>'+
- '<p class="mut centro peq" style="margin-top:6px">1 dívida e 1 valor por mês. Leva menos de 1 minuto.</p>'+
+ '<p class="mut centro peq" style="margin-top:6px">Você só precisa de 2 números: 1 dívida e quanto cabe por mês.</p>'+
  '<button class="btn sec mt" data-a="exemplo">Ver com um exemplo</button>'+
  (S.dividas.length?'<button class="btn sec mt" data-a="verPlano">Continuar meu plano ('+S.dividas.length+(S.dividas.length===1?' dívida':' dívidas')+')</button><button class="btn sec mt" style="background:none;color:var(--cinza);font-size:15px;padding:8px" data-a="apagar">Apagar meus dados e recomeçar</button>':'')+
  '<h3 style="margin:24px 0 10px">Ferramentas grátis</h3>'+
@@ -164,7 +164,7 @@ function tPasso1(){var t=tipo(F.tipo);
  '<button class="btn mt" data-a="passo2">Continuar</button></div></div>'}
 function tPasso2(){
  return topo(1)+cab('Quanto cabe por mês para pagar dívidas?','Passo 2 de 2. Um valor que você consegue manter.',2)+
- '<div class="pad"><div class="card"><label style="margin-top:0">Valor por mês</label><input id="iOrc" inputmode="decimal" placeholder="Ex.: 500" value="'+esc(S.orc)+'">'+
+ '<div class="pad"><div class="card"><label style="margin-top:0">Valor por mês</label><input id="iOrc" inputmode="decimal" placeholder="Ex.: 500" value="'+esc(S.orc)+'">'+(S.orc?'<p class="dica" style="color:#C2492C">Este é o valor que você usou da última vez. Confira ou troque.</p>':'')+
  '<p class="dica">Se tiver mais de uma dívida, coloque o total que dá para separar todo mês.</p>'+
  '<button class="btn mt" data-a="calcular">Ver minha simulação</button></div></div>'}
 function tPlano(){
@@ -224,9 +224,9 @@ function guarda(){var v;if((v=ler('iSaldo'))!==null)F.saldo=v;if((v=ler('iJur'))
 function ir(t){hist.push(tela);tela=t;render()}
 var A={
  comecar:function(){ev('inicio_rapido',true);DEMO=null;F={tipo:'cartao',saldo:'',juros:''};ir(S.dividas.length?'passo1':'passo1')},
- exemplo:function(){ev('inicio_exemplo');DEMO={dividas:[{id:'e1',nome:'Cartão de crédito',tipo:'cartao',saldo:3200,juros:.12},{id:'e2',nome:'Cheque especial',tipo:'cheque',saldo:1800,juros:.08},{id:'e3',nome:'Crediário / cartão de loja',tipo:'loja',saldo:900,juros:.07},{id:'e4',nome:'Empréstimo pessoal',tipo:'emprestimo',saldo:6500,juros:.045}],orc:'1.300'};ir('plano');ev('data_vista')},
+ exemplo:function(){ev('inicio_exemplo');DEMO={dividas:[{id:'e1',nome:'Cartão de crédito',tipo:'cartao',saldo:3200,juros:.12},{id:'e2',nome:'Cheque especial',tipo:'cheque',saldo:1800,juros:.08},{id:'e3',nome:'Crediário / cartão de loja',tipo:'loja',saldo:900,juros:.07},{id:'e4',nome:'Empréstimo pessoal',tipo:'emprestimo',saldo:6500,juros:.05}],orc:'1.300'};ir('plano');ev('data_vista')},
  sairDemo:function(){DEMO=null;F={tipo:'cartao',saldo:'',juros:''};hist=['inicio'];tela='passo1';render()},
- apagar:function(){if(!confirm('Apagar as dívidas salvas neste celular e recomeçar?'))return;S=novo();salvar();DEMO=null;hist=[];tela='inicio';render();toast('Dados apagados')},
+ apagar:function(e){var b=e&&e.target&&e.target.closest?e.target.closest('[data-a]'):null;if(b&&!b.dataset.conf){b.dataset.conf='1';b.textContent='Toque de novo para confirmar: apagar tudo';b.style.color='#C2492C';b.style.fontWeight='800';setTimeout(function(){if(b.isConnected){delete b.dataset.conf;b.textContent='Apagar meus dados e recomeçar';b.style.color='';b.style.fontWeight=''}},5000);return}S=novo();salvar();DEMO=null;hist=[];tela='inicio';render();toast('Dados apagados')},
  verPlano:function(){DEMO=null;ir('plano')},
  passo2:function(){var s=num(F.saldo),j=num(F.juros!==''?F.juros:String(tipo(F.tipo).j*100));if(!s){toast('Coloque quanto você deve nessa dívida');return}if(j>30){toast('Confira o juros: '+j+'% ao mês parece alto');return}
   var t=tipo(F.tipo),n=t.n;var iguais=S.dividas.filter(function(d){return d.nome.indexOf(n)===0}).length;S.dividas.push({id:'d'+Date.now().toString(36),nome:n+(iguais?' ('+(iguais+1)+'ª)':''),tipo:t.k,saldo:s,juros:j/100});salvar();
@@ -249,7 +249,7 @@ document.addEventListener('click',function(e){
  var b=e.target.closest('[data-a],[data-tipo],[data-modo],[data-del],[data-ev]');if(!b)return;
  if(b.id==='fundo')return;
  guarda();
- if(b.dataset.a&&A[b.dataset.a]){A[b.dataset.a]();return}
+ if(b.dataset.a&&A[b.dataset.a]){A[b.dataset.a]({target:b});return}
  if(b.dataset.tipo){F.tipo=b.dataset.tipo;F.juros='';render();return}
  if(b.dataset.modo){AC.modo=b.dataset.modo;AC.res=null;render();return}
  if(b.dataset.del){S.dividas=S.dividas.filter(function(d){return d.id!==b.dataset.del});salvar();if(!S.dividas.length){tela='inicio';hist=[]}render();return}
