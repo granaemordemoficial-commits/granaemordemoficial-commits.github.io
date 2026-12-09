@@ -95,7 +95,7 @@ input:focus{outline:none;border-color:var(--verde)}
 <div class="toast" id="toast"></div>
 <div class="fundo esconde" id="fundo"><div class="folha" id="folha"></div></div>
 <script>
-var OFERTA='../oferta/',CANAL='https://whatsapp.com/channel/0029VbAC9Ab3GJP1JIzKrv3L',CH='gemo_v2';
+var OFERTA='oferta/',CANAL='https://whatsapp.com/channel/0029VbAC9Ab3GJP1JIzKrv3L',CH='gemo_v2';
 /* ===== Eventos GoatCounter: fila até o script (async) carregar ===== */
 var FILA=[],EVV={},ESPERA=0;
 function ev(n,uma){if(uma&&EVV[n])return;EVV[n]=1;FILA.push(n);envia()}
@@ -153,7 +153,7 @@ function tInicio(){ev('tela_vista',true);
  '<div class="selo">🔒<span>Nada sai deste celular: os números ficam salvos só aqui. Os resultados são simulações com os números que você colocar.</span></div>'+RODAPE+'</div>'}
 function ferr(ic,t,s,a,kit){return'<button class="card ferr'+(kit?' kit':'')+'" data-a="'+a+'"><span class="ic">'+ic+'</span><span><b>'+t+'</b><span class="mut" style="display:block;font-size:14px">'+s+'</span></span><span class="seta">'+(kit?'🔒':'›')+'</span></button>'}
 var RODAPE='<p class="mut peq centro" style="margin-top:18px">Grana em Ordem · ferramenta de simulação e organização. Não é banco, não negocia por você e não garante desconto ou quitação. Contato: <a href="https://www.instagram.com/granaemordem_oficial" target="_blank" rel="noopener">@granaemordem_oficial</a></p>';
-var KITS=[['💬','Mensagens prontas por tipo de credor','Cartão, cheque especial, empréstimo, consignado, loja e contas, já com os seus números. Copiar ou abrir no WhatsApp.'],['⚖️','Comparar várias propostas','Simulações ilimitadas, lado a lado.'],['📞','Roteiro de ligação','O que dizer e o que pedir por escrito.'],['🗓️','Plano de 21 missões','Um passo por dia para organizar as dívidas.']];
+var KITS=[['💬','Mensagens prontas por tipo de credor','Cartão, cheque especial, empréstimo, consignado, loja e contas, já com os seus números. Copiar ou abrir no WhatsApp.'],['⚖️','Comparar várias propostas','Simulações ilimitadas, lado a lado.'],['📞','Roteiro de ligação (em preparação)','O que dizer e o que pedir por escrito. Ainda não está disponível.'],['🗓️','Plano de 21 missões (em preparação)','Um passo por dia para organizar as dívidas. Ainda não está disponível.']];
 function kits(){return KITS.map(function(k,i){return ferr(k[0],k[1],k[2],'kit'+i,true)}).join('')}
 function tPasso1(){var t=tipo(F.tipo);
  return topo(1)+cab('Qual é a dívida que mais aperta?','Passo 1 de 2. Depois você pode adicionar outras.',1)+
@@ -214,8 +214,8 @@ function tDescobrir(){ev('clique_canais_oficiais',true);
 /* ===== Kit bloqueado ===== */
 function abreKit(i){ev('clique_kit_bloqueado');var k=KITS[i];
  document.getElementById('folha').innerHTML='<div style="font-size:34px">'+k[0]+'</div><h3 style="margin:6px 0">'+k[1]+' <span class="cad">🔒 Kit</span></h3><p class="mut">'+k[2]+'</p>'+
- '<ul class="check mt"><li>Mensagens por tipo de credor, preenchidas com os seus números</li><li>Simulações ilimitadas e comparação de propostas</li><li>Roteiro de ligação e plano de 21 missões</li></ul>'+
- '<p class="mut peq mt">Hoje o Kit faz parte do plano completo do Sai do Vermelho: R$ 27, pagamento único, 7 dias de garantia.</p><a class="btn cor mt" data-ev="clique_oferta" href="'+OFERTA+'">Ver a página de venda</a><button class="btn sec mt" data-a="fechar">Agora não</button>';
+ '<ul class="check mt"><li>Mensagens prontas para negociar pelo WhatsApp</li><li>Simulações de acordo ilimitadas</li><li>Plano mês a mês com a ordem das dívidas</li></ul>'+
+ '<p class="mut peq mt">Isso faz parte do plano completo do Sai do Vermelho: R$ 27, pagamento único, 7 dias de garantia. Roteiro de ligação e plano de 21 missões estão em preparação.</p><a class="btn cor mt" data-ev="clique_oferta" href="'+OFERTA+'">Ver a página de venda</a><button class="btn sec mt" data-a="fechar">Agora não</button>';
  document.getElementById('fundo').classList.remove('esconde')}
 /* ===== Ações ===== */
 function ler(id){var e=document.getElementById(id);return e?e.value:null}
