@@ -198,18 +198,18 @@ function simular(dv,orc,minDin){
  r.cresce=orc<=r.jurosMes1+0.005;
  for(var m=0;m<600;m++){
   var ab=at.filter(function(x){return x.saldo>0.005});if(!ab.length)break;
-  if(minDin)orc=ab.reduce(function(s,x){return s+Math.max(30,x.saldo*(x.juros+0.03))},0);
+  if(minDin)orc=ab.reduce(function(s,x){return s+(x.minimo>0?x.minimo:Math.max(30,x.saldo*(x.juros+0.03)))},0);/* só o mínimo: usa o mínimo informado na dívida quando existe (ex. adotado do pago); a estimativa (juros + 3%) só vale quando não há mínimo informado — mesma regra do pago. O mínimo é fixo: limitar pelo saldo aqui criava uma cauda de meses pagando só o saldo pré-juros; o teto pelo saldo já existe no pagamento. */
   ab.forEach(function(x){var j=x.saldo*taxaMesF(x,m);if(x.teto)j=Math.max(0,Math.min(j,x.teto-x.jac));x.jac+=j;x.saldo+=j;r.juros+=j;if(x.teto&&x.jac>=x.teto-0.005&&!r.tetoAtingido){r.tetoAtingido=true;r.mesTeto=m+1;}});
   var cx=orc;
   ab.forEach(function(x){var p=Math.min(x.minimo,x.saldo,cx);x.saldo-=p;x.pago+=p;cx-=p});
-  for(var i=0;i<at.length&&cx>0.005;i++){var y=at[i];if(y.saldo<=0.005)continue;var q=Math.min(cx,y.saldo);y.saldo-=q;y.pago+=q;cx-=q}
+  if(!minDin)for(var i=0;i<at.length&&cx>0.005;i++){var y=at[i];if(y.saldo<=0.005)continue;var q=Math.min(cx,y.saldo);y.saldo-=q;y.pago+=q;cx-=q}/* só o mínimo: o que sobra do mínimo de uma dívida quase quitada não vai para outra dívida — cada dívida recebe só o seu mínimo, igual ao cálculo do pago; sem isso o combinado terminava 1 mês antes que o pago */
   at.forEach(function(x){if(x.saldo<=0.005&&x.mq===null){x.saldo=0;x.mq=m+1}});
   r.meses=m+1;r.hist.push(soma());if(soma()>r.pico)r.pico=soma()}
  r.total=at.reduce(function(s,x){return s+x.pago},0);
  if(at.some(function(x){return x.saldo>0.005}))r.ok=false;
  return r}
 /* ===== Estado (só neste aparelho) ===== */
-/* REGRA (2026-12-09, refeita do zero): grátis vive em 'gemo_v2', pago vive em 'sdv_v1'. O grátis LÊ o pago, mas NUNCA escreve em 'sdv_v1': nunca adiciona, remove ou altera dívida, orc, pagos, conquistas ou qualquer campo do pago. Não existe "limpeza de legado" no grátis — a tentativa anterior apagava dívida do pago por heurística de formato de id (o cartão de R$ 8.000 do pago tinha id no formato do grátis, criado pelo espelhamento antigo) e o Carregar trouxe só o empréstimo. Se o 'sdv_v1' tiver dívida de teste, ela fica lá e o Carregar copia TODAS as dívidas dele; limpar dado contaminado é manual, no navegador de teste. A cópia é por valor: cada dívida do pago vira uma dívida nova no grátis, com id novo do grátis e 'origem' = id da dívida no pago, para a adoção não duplicar. Quem simula no grátis e depois compra vai precisar de uma entrega explícita das dívidas ao pago (passo futuro); hoje não há comprador. */
+/* REGRA (2026-12-09, refeita do zero + entrega ao pago só para comprador novo): grátis vive em 'gemo_v2', pago vive em 'sdv_v1'. O grátis LÊ o pago sempre, e só ESCREVE nele quando todas as dívidas que já estão lá vieram do grátis (mesmo id das dívidas atuais do grátis) — o que inclui o pago vazio. Aí ele leva as dívidas digitadas no grátis e o orc (último valor mensal digitado), para quem simula no grátis e compra encontrar as dívidas no pago. Se o pago já tem dívida própria (id que o grátis não tem), o grátis nunca escreve, soma, apaga ou altera nada (orc, pagos, conquistas). Não existe "limpeza de legado" no grátis — a tentativa anterior apagava dívida do pago por heurística de formato de id (o cartão de R$ 8.000 do pago tinha id no formato do grátis, criado pelo espelhamento antigo) e o Carregar trouxe só o empréstimo. Se o 'sdv_v1' tiver dívida de teste, ela fica lá e o Carregar copia TODAS as dívidas dele; limpar dado contaminado é manual, no navegador de teste. A cópia é por valor: cada dívida do pago vira uma dívida nova no grátis, com id novo do grátis e 'origem' = id da dívida no pago, para a adoção não duplicar. */
 var CH2='sdv_v1';
 var confCarregarAt=0;/* confirmação do Carregar: estado no módulo, não no botão — o botão é recriado a cada render e perderia a confirmação */
 function novo(){return{dividas:[],orc:'',orc_at:0,acordos:0,limpo:0}}
@@ -220,7 +220,11 @@ function dividasSDV(){var v=lerSDV();if(!v||!Array.isArray(v.dividas))return[];r
 /* na abertura, as dívidas do pago (se houver) entram no grátis por LEITURA: só as que ainda não estão aqui, marcadas por 'origem' (ou, para dívidas antigas sem 'origem', pelo próprio id). Nunca escreve nada em sdv_v1. */
 function adotarSDV(){var v=lerSDV();if(!v||!Array.isArray(v.dividas)||!v.dividas.length)return;var tem={};S.dividas.forEach(function(d){if(d.origem)tem[d.origem]=1;else tem[d.id]=1});dividasSDV().forEach(function(d,i){if(tem[d.id])return;S.dividas.push(copiaGratis(d,i));tem[d.id]=1});if(v.orc){var vt=v.orc_at||0,st=S.orc_at||0;if(!S.orc||vt>st){S.orc=String(v.orc);S.orc_at=vt}}}
 if(!S.limpo)adotarSDV();/* depois de "Apagar meus dados", não re-adota o pago na abertura nem numa nova simulação: as dívidas do pago só voltam se o usuário escolher "Carregar minhas dívidas" */
-function salvar(){try{localStorage.setItem(CH,JSON.stringify(S))}catch(e){}}/* salvar grava SÓ em gemo_v2: o grátis nunca escreve em sdv_v1 */
+function paraSDV(d){var m={cartao:'rotativo',loja:'crediario',outra:'outro'};return{id:d.id,tipo:m[d.tipo]||d.tipo,nome:d.nome,saldo:d.saldo,inicial:d.inicial!=null?d.inicial:d.saldo,minimo:d.minimo||minEst(d),juros:d.juros,dia:d.dia||0}}
+function sincSDV(){/* entrega ao pago SÓ para comprador novo: escreve no sdv_v1 apenas quando todas as dívidas que já estão lá vieram do grátis (mesmo id das dívidas atuais do grátis) — o que inclui o pago vazio. Se o pago já tem dívida própria, nunca escreve, soma, apaga ou altera nada (orc, pagos, conquistas). */
+ try{var v=lerSDV();if(v&&Array.isArray(v.dividas)&&v.dividas.length){var tem={};S.dividas.forEach(function(d){tem[d.id]=1});for(var i=0;i<v.dividas.length;i++){if(!v.dividas[i]||!tem[v.dividas[i].id])return}}if(!v)v={dividas:[],orc:0,orc_at:0,turbo:0,met:'avalanche',pagos:[],conq:{},negociou:false,criado:Date.now()};
+ v.dividas=S.dividas.map(function(d){return paraSDV(d)});if(S.orc){v.orc=num(S.orc);v.orc_at=S.orc_at||Date.now()}localStorage.setItem(CH2,JSON.stringify(v))}catch(e){}}
+function salvar(){try{localStorage.setItem(CH,JSON.stringify(S))}catch(e){}sincSDV()}
 var DEMO=null;function D(){return DEMO||S}
 var ORC_VIVO=null;/* valor do slider "E se você pagar…": só simulação ao vivo, nunca gravado — só o valor confirmado no passo 2 grava S.orc */
 var EXEMPLO=[{id:'e1',nome:'Cartão de crédito',tipo:'cartao',saldo:3200,juros:.12},{id:'e2',nome:'Cheque especial',tipo:'cheque',saldo:1800,juros:.08},{id:'e3',nome:'Crediário / cartão de loja',tipo:'loja',saldo:900,juros:.07},{id:'e4',nome:'Empréstimo pessoal',tipo:'emprestimo',saldo:6500,juros:.05}];
@@ -368,7 +372,7 @@ var A={
  passo2:function(){/* nova simulação depois de apagar: NÃO traz as dívidas do pago de volta — começa só com a dívida informada; e NÃO escreve nada no pago (o grátis só lê o pago) */var s=num(F.saldo),j=num(F.juros!==''?F.juros:String(tipo(F.tipo).j*100));if(!s){toast('Coloque quanto você deve nessa dívida');return}if(j>30){toast('Confira o juros: '+j+'% ao mês parece alto');return}
   var t=tipo(F.tipo),n=t.n,k=0,nome=n;while(S.dividas.some(function(d){return d.id!==F.id&&d.nome===nome})){k++;nome=n+' ('+(k+1)+'ª)'}
   if(F.id){var ex=null;S.dividas.forEach(function(d){if(d.id===F.id)ex=d});if(ex){ex.nome=nome;ex.tipo=t.k;ex.saldo=s;ex.juros=j/100;ex.inicial=ex.inicial||s;ex.minimo=ex.minimo||minEst(ex);salvar();ir('passo2');return}}
-  var id='d'+Date.now().toString(36),mn=minEst({saldo:s,juros:j/100});/* id sempre novo do grátis: nunca reutiliza id do pago e nunca escreve no pago */F.id=id;S.dividas.push({id:id,nome:nome,tipo:t.k,saldo:s,juros:j/100,inicial:s,minimo:mn,dia:0});salvar();
+  var id='d'+Date.now().toString(36),mn=minEst({saldo:s,juros:j/100});/* id sempre novo do grátis: nunca reutiliza id do pago; a entrega ao pago (se for comprador novo) é feita pelo sincSDV */F.id=id;S.dividas.push({id:id,nome:nome,tipo:t.k,saldo:s,juros:j/100,inicial:s,minimo:mn,dia:0});salvar();
   ir('passo2')},
  calcular:function(){if(!num(S.orc)){toast('Coloque quanto cabe por mês');return}S.orc_at=Date.now();salvar();tela='plano';hist=['inicio'];render();ev('data_vista')},
  outra:function(){F={tipo:'cartao',saldo:'',juros:''};ir('passo1')},
