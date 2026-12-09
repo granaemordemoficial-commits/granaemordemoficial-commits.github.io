@@ -178,6 +178,8 @@ function nomeMes(n){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);var
 function mesCurto(n){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return MC[d.getMonth()]+'/'+String(d.getFullYear()).slice(2)}
 function tempo(m){var a=Math.floor(m/12),r=m%12;return(a?a+(a===1?' ano':' anos'):'')+(a&&r?' e ':'')+(r?r+(r===1?' mês':' meses'):'')||'menos de 1 mês'}
 function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2400)}
+var delConf={id:null,at:0};/* confirmação de exclusão: o 2º toque vale por 10 s, mesmo espaçado */
+function escondeToast(){var e=document.getElementById('toast');if(e){e.classList.remove('on');clearTimeout(e._t)}}
 /* ===== Tipos de dívida (juros médio sugerido, só para começar) ===== */
 var TIPOS=[{k:'cartao',n:'Cartão de crédito',ic:'cartao',j:.14},{k:'cheque',n:'Cheque especial',ic:'banco',j:.08},{k:'emprestimo',n:'Empréstimo pessoal',ic:'nota',j:.05},{k:'consignado',n:'Consignado',ic:'doc',j:.018},{k:'loja',n:'Crediário / cartão de loja',ic:'sacola',j:.07},{k:'conta',n:'Conta atrasada (luz, água, internet)',ic:'casa',j:.03},{k:'outra',n:'Outra',ic:'lista',j:.05}];
 function tipo(k){for(var i=0;i<TIPOS.length;i++)if(TIPOS[i].k===k)return TIPOS[i];return TIPOS[TIPOS.length-1]}
@@ -206,10 +208,18 @@ function simular(dv,orc,minDin){
  r.total=at.reduce(function(s,x){return s+x.pago},0);
  if(at.some(function(x){return x.saldo>0.005}))r.ok=false;
  return r}
-/* ===== Estado (só neste aparelho, chave própria do teste) ===== */
+/* ===== Estado (só neste aparelho) ===== */
+/* O grátis salva em 'gemo_v2' e espelha as dívidas em 'sdv_v1' (mesmo formato do pago), para quem simula no grátis ver as dívidas no pago. O 'sdv_v1' de comprador nunca é apagado aqui: só as dívidas são espelhadas, e pagos/conquistas/negociou/criado/met/turbo ficam como estavam. */
+var CH2='sdv_v1',SYNC_ORC=false;
 function novo(){return{dividas:[],orc:'',acordos:0}}
 var S;try{S=JSON.parse(localStorage.getItem(CH))||novo()}catch(e){S=novo()}
-function salvar(){try{localStorage.setItem(CH,JSON.stringify(S))}catch(e){}}
+function paraGratis(d){var m={rotativo:'cartao',parcfatura:'cartao',crediario:'loja',financiamento:'outra',acordo:'outra',outro:'outra'};return{id:d.id,nome:d.nome,tipo:m[d.tipo]||d.tipo,saldo:d.saldo,juros:d.juros,inicial:d.inicial!=null?d.inicial:d.saldo,minimo:d.minimo!=null?d.minimo:0,dia:d.dia||0}}
+function paraSDV(d){var m={cartao:'rotativo',loja:'crediario',outra:'outro'};return{id:d.id,tipo:m[d.tipo]||d.tipo,nome:d.nome,saldo:d.saldo,inicial:d.inicial!=null?d.inicial:d.saldo,minimo:d.minimo||minEst(d),juros:d.juros,dia:d.dia||0}}
+function lerSDV(){try{return JSON.parse(localStorage.getItem(CH2))||null}catch(e){return null}}
+/* na abertura, as dívidas do pago (se houver) entram no grátis; em conflito de id, vale a do pago */
+(function(){var v=lerSDV();if(!v||!Array.isArray(v.dividas)||!v.dividas.length)return;var tem={};S.dividas.forEach(function(d){tem[d.id]=1});v.dividas.forEach(function(d){if(!d||!(d.saldo>0.005))return;var g=paraGratis(d);if(tem[g.id]){for(var i=0;i<S.dividas.length;i++){if(S.dividas[i].id===g.id){S.dividas[i]=g;break}}}else{S.dividas.push(g);tem[g.id]=1}});if(!S.orc&&v.orc)S.orc=String(v.orc)})();
+function salvar(){try{localStorage.setItem(CH,JSON.stringify(S))}catch(e){}sincSDV()}
+function sincSDV(){try{var v=lerSDV()||{};var o={dividas:S.dividas.map(paraSDV),orc:SYNC_ORC?num(S.orc):(v.orc||0),turbo:v.turbo||0,met:v.met||'neve',pagos:v.pagos||[],conq:v.conq||{},negociou:!!v.negociou,criado:v.criado||Date.now()};localStorage.setItem(CH2,JSON.stringify(o))}catch(e){}SYNC_ORC=false}
 var DEMO=null;function D(){return DEMO||S}
 var EXEMPLO=[{id:'e1',nome:'Cartão de crédito',tipo:'cartao',saldo:3200,juros:.12},{id:'e2',nome:'Cheque especial',tipo:'cheque',saldo:1800,juros:.08},{id:'e3',nome:'Crediário / cartão de loja',tipo:'loja',saldo:900,juros:.07},{id:'e4',nome:'Empréstimo pessoal',tipo:'emprestimo',saldo:6500,juros:.05}];
 var tela='inicio',F={tipo:'cartao',saldo:'',juros:''},AC={saldo:'',juros:'',mes:'',modo:'parc',vista:'',n:'',p:'',res:null},hist=[];
@@ -269,7 +279,7 @@ function tPasso2(){
  '<div class="pad"><div class="card"><label style="margin-top:0">Valor por mês</label><input id="iOrc" inputmode="decimal" placeholder="Ex.: 500" value="'+esc(S.orc)+'">'+(S.orc?'<p class="dica at">Este é o valor que você usou da última vez. Confira ou troque.</p>':'')+
  '<p class="dica">Se tiver mais de uma dívida, coloque o total que dá para separar todo mês.</p>'+
  '<button class="btn mt" data-a="calcular">Ver minha simulação</button></div></div>'}
-function calc(){var C=D(),orc=num(C.orc),dv=C.dividas.map(function(d){return{id:d.id,nome:d.nome,saldo:d.saldo,juros:d.juros,minimo:minEst(d),teto:d.tipo==='cartao'?d.saldo:0}});
+function calc(){var C=D(),orc=num(C.orc),dv=C.dividas.map(function(d){return{id:d.id,nome:d.nome,saldo:d.saldo,juros:d.juros,minimo:(d.minimo||minEst(d)),teto:d.tipo==='cartao'?d.saldo:0}});
  var somaMin=dv.reduce(function(s,d){return s+d.minimo},0),tot=dv.reduce(function(s,d){return s+d.saldo},0),jm=dv.reduce(function(s,d){return s+d.saldo*d.juros},0);
  return{C:C,orc:orc,dv:dv,somaMin:somaMin,tot:tot,jm:jm,r:simular(dv,orc),rm:simular(dv,0,1)}}
 function resultado(){var k=calc(),r=k.r,rm=k.rm,orc=k.orc,C=k.C,o='';
@@ -353,9 +363,11 @@ var A={
  apagar:function(e){var b=e&&e.target&&e.target.closest?e.target.closest('[data-a]'):null;if(b&&!b.dataset.conf){b.dataset.conf='1';b.textContent='Toque de novo para confirmar: apagar tudo';b.style.color='var(--erro)';setTimeout(function(){if(b.isConnected){delete b.dataset.conf;b.textContent='Apagar meus dados e recomeçar';b.style.color=''}},5000);return}S=novo();salvar();DEMO=null;hist=[];tela='inicio';render();toast('Dados apagados')},
  verPlano:function(){DEMO=null;ir('plano')},
  passo2:function(){var s=num(F.saldo),j=num(F.juros!==''?F.juros:String(tipo(F.tipo).j*100));if(!s){toast('Coloque quanto você deve nessa dívida');return}if(j>30){toast('Confira o juros: '+j+'% ao mês parece alto');return}
-  var t=tipo(F.tipo),n=t.n,k=0,nome=n;while(S.dividas.some(function(d){return d.nome===nome})){k++;nome=n+' ('+(k+1)+'ª)'}S.dividas.push({id:'d'+Date.now().toString(36),nome:nome,tipo:t.k,saldo:s,juros:j/100});salvar();
+  var t=tipo(F.tipo),n=t.n,k=0,nome=n;while(S.dividas.some(function(d){return d.id!==F.id&&d.nome===nome})){k++;nome=n+' ('+(k+1)+'ª)'}
+  if(F.id){var ex=null;S.dividas.forEach(function(d){if(d.id===F.id)ex=d});if(ex){ex.nome=nome;ex.tipo=t.k;ex.saldo=s;ex.juros=j/100;ex.inicial=ex.inicial||s;ex.minimo=ex.minimo||minEst(ex);salvar();ir('passo2');return}}
+  var id='d'+Date.now().toString(36);F.id=id;S.dividas.push({id:id,nome:nome,tipo:t.k,saldo:s,juros:j/100,inicial:s,minimo:minEst({saldo:s,juros:j/100}),dia:0});salvar();
   ir('passo2')},
- calcular:function(){if(!num(S.orc)){toast('Coloque quanto cabe por mês');return}salvar();tela='plano';hist=['inicio'];render();ev('data_vista')},
+ calcular:function(){if(!num(S.orc)){toast('Coloque quanto cabe por mês');return}SYNC_ORC=true;salvar();tela='plano';hist=['inicio'];render();ev('data_vista')},
  outra:function(){F={tipo:'cartao',saldo:'',juros:''};ir('passo1')},
  editarOrc:function(){ir('passo2')},
  acordo:function(){AC.res=null;var d0=S.dividas[0]||{};AC.saldo=d0.saldo?String(Math.round(d0.saldo)):'';AC.juros=d0.juros?String(+(d0.juros*100).toFixed(2)).replace('.',','):'';AC.mes=S.orc?String(S.orc):'';if(d0.saldo){S.livre=Math.round(d0.saldo);salvar();/* a simulação grátis acompanha a dívida simulada atual */}ir('acordo')},
@@ -376,7 +388,7 @@ document.addEventListener('click',function(e){
  if(b.dataset.a&&A[b.dataset.a]){A[b.dataset.a]({target:b});return}
  if(b.dataset.tipo){F.tipo=b.dataset.tipo;F.juros='';render();return}
  if(b.dataset.modo){AC.modo=b.dataset.modo;AC.res=null;render();return}
- if(b.dataset.del){if(!b.dataset.conf){b.dataset.conf='1';toast('Toque de novo para remover esta dívida');setTimeout(function(){delete b.dataset.conf},3000);return}delete b.dataset.conf;S.dividas=S.dividas.filter(function(d){return d.id!==b.dataset.del});salvar();if(!S.dividas.length){tela='inicio';hist=[]}render();return}
+ if(b.dataset.del){if(!(delConf.id===b.dataset.del&&Date.now()-delConf.at<10000)){delConf={id:b.dataset.del,at:Date.now()};toast('Toque de novo para remover esta dívida');return}delConf={id:null,at:0};escondeToast();S.dividas=S.dividas.filter(function(d){return d.id!==b.dataset.del});salvar();if(!S.dividas.length){tela='inicio';hist=[]}render();return}
  if(b.dataset.ev){var pronto=!!(window.goatcounter&&goatcounter.count);ev(b.dataset.ev);
   /* com o contador carregado, ele envia por sendBeacon e o link segue normal; sem ele, espera 0,35 s para dar tempo */
   if(!pronto&&b.target!=='_blank'&&b.href){e.preventDefault();var h=b.href;setTimeout(function(){location.assign(h)},350)}}
