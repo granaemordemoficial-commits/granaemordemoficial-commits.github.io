@@ -57,6 +57,8 @@ input:focus,select:focus{outline:none;border-color:var(--acao);box-shadow:0 0 0 
 .selo-sim{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;margin-top:12px}
 .turbo{margin-top:16px;background:rgba(255,255,255,.08);border-radius:14px;padding:12px;text-align:left}
 .turbo b{display:inline-flex;align-items:center;gap:6px}
+.turbo .ganho{white-space:normal;line-height:1.35}
+.barra2-lin{flex-wrap:wrap}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:none;border:0;padding:0;box-shadow:none}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:99px;background:rgba(255,255,255,.25)}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--acao);margin-top:-9px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
@@ -162,18 +164,26 @@ var TIPOS=[
  {k:'outro',n:'Outra',j:0.05,ic:'lista'}];
 function tipo(k){for(var i=0;i<TIPOS.length;i++)if(TIPOS[i].k===k)return TIPOS[i];return TIPOS[TIPOS.length-1];}
 function ordenar(d,met){d=d.slice();if(met==='avalanche')d.sort(function(a,b){return(b.juros-a.juros)||(a.saldo-b.saldo)});else d.sort(function(a,b){return(a.saldo-b.saldo)||(b.juros-a.juros)});return d;}
+function taxaMes(x,m){/* cartão: rotativo só no 1º mês; depois, parcelamento da fatura (~9% a.m., Banco Central, 2026). Demais tipos: taxa informada. */
+ if(x.tipo==='rotativo'&&m>0)return 0.09;return x.juros;}
 function simular(dividas,orc,met){
  var at=ordenar(dividas.filter(function(x){return x.saldo>0.005}),met).map(function(x){return{id:x.id,nome:x.nome,tipo:x.tipo,saldo:+x.saldo,juros:+x.juros||0,minimo:+x.minimo||0,teto:tipo(x.tipo).teto?(+x.saldo):Infinity,jp:0,pago:0,mq:null}});
- var r={ok:true,avisos:[],meses:0,juros:0,total:0,serie:[],dividas:at,plano:[]};
+ var r={ok:true,avisos:[],meses:0,juros:0,total:0,serie:[],dividas:at,plano:[],tetoAtingido:false,mesTeto:null,pico:0,tetoTotal:0};
  var somaMin=at.reduce(function(s,x){return s+Math.min(x.minimo,x.saldo)},0);r.somaMin=somaMin;
+ r.tetoTotal=at.reduce(function(s,x){return s+(isFinite(x.teto)?x.teto:0)},0);
+ /* juros do 1º mês (taxa informada, com o teto) e valor mínimo para o saldo cair */
+ r.jurosMes1=at.reduce(function(s,x){return s+Math.max(0,Math.min(x.saldo*x.juros,x.teto))},0);
+ r.minParaCair=Math.floor(r.jurosMes1)+1;
+ r.cresce=orc<=r.jurosMes1+0.005;
  if(orc+0.005<somaMin){r.ok=false;r.avisos.push('O valor por mês não cobre a soma das parcelas mínimas ('+brl(somaMin)+').');}
  for(var m=0;m<600;m++){
   var ab=at.filter(function(x){return x.saldo>0.005});if(!ab.length)break;
-  ab.forEach(function(x){var j=x.saldo*x.juros;if(x.jp+j>x.teto)j=Math.max(0,x.teto-x.jp);x.saldo+=j;x.jp+=j;r.juros+=j;});
+  ab.forEach(function(x){var j=x.saldo*taxaMes(x,m);if(x.jp+j>x.teto)j=Math.max(0,x.teto-x.jp);x.saldo+=j;x.jp+=j;r.juros+=j;if(isFinite(x.teto)&&x.jp>=x.teto-0.005&&!r.tetoAtingido){r.tetoAtingido=true;r.mesTeto=m+1;}});
   var cx=orc,pg={};
   ab.forEach(function(x){var p=Math.min(x.minimo,x.saldo,cx);x.saldo-=p;x.pago+=p;cx-=p;pg[x.id]=(pg[x.id]||0)+p;});
-  for(var i=0;i<at.length&&cx>0.005;i++){var y=at[i];if(y.saldo<=0.005)continue;var q=Math.min(cx,y.saldo);y.saldo-=q;y.pago+=q;cx-=q;pg[y.id]=(pg[y.id]||0)+q;}
+  for(var i=0;i<at.length&&cx>0.005;i++){var y=at[i];if(y.saldo<=0.005||y.tipo==='acordo')continue;var q=Math.min(cx,y.saldo);y.saldo-=q;y.pago+=q;cx-=q;pg[y.id]=(pg[y.id]||0)+q;}
   var tot=0,quit=[];at.forEach(function(x){if(x.saldo<=0.005&&x.mq===null){x.saldo=0;x.mq=m+1;quit.push(x.nome)}tot+=x.saldo});
+  if(tot>r.pico)r.pico=tot;
   r.serie.push(tot);r.plano.push({pg:pg,quit:quit,resta:tot});r.meses=m+1;}
  r.total=at.reduce(function(s,x){return s+x.pago},0);
  if(at.some(function(x){return x.saldo>0.005})){r.ok=false;r.avisos.push('Com esse valor as dívidas não terminam. Aumente o valor por mês ou negocie as de juros mais altos.');}
@@ -213,16 +223,16 @@ var CONQ=[
  {k:'quit1',e:'alvo',n:'Primeira dívida zerada'},
  {k:'p50',e:'meio',n:'Metade do caminho'},
  {k:'livre',e:'bandeira',n:'Todas zeradas'}];
-function ganhar(k){if(S.conq[k])return;S.conq[k]=Date.now();salvar();var c=CONQ.filter(function(x){return x.k===k})[0];toast('Conquista: '+c.n);if(k!=='diag')confete();}
+function ganhar(k){if(S.conq[k])return;S.conq[k]=Date.now();salvar();var c=CONQ.filter(function(x){return x.k===k})[0];toast('Conquista: '+c.n);if(k==='livre')confete();/* confete só ao zerar tudo: nunca por cima de um resultado */}
 function checar(){var p=progresso();if(S.pagos.length)ganhar('pag1');if(p>=.1)ganhar('p10');if(p>=.5)ganhar('p50');if(S.dividas.some(function(d){return d.inicial>0&&d.saldo<=0.005}))ganhar('quit1');if(S.dividas.length&&!ativas().length)ganhar('livre');}
 
 /* ===== Telas ===== */
-function render(){
+function render(para){
  var a=document.getElementById('app'),nav=document.getElementById('nav');
  nav.classList.toggle('esconde',aba==='boas'||aba==='diag');
  [].forEach.call(nav.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.t===aba||'bloq_'+b.dataset.t===aba)});
  var tt=({boas:tBoas,diag:tDiag,inicio:tInicio,plano:tPlano,negociar:tNeg,progresso:tProg,mais:tMais})[aba];a.innerHTML='<div class="tela">'+(tt?tt():tBloq(aba.slice(5)))+'</div>';
- window.scrollTo(0,0);ligar();}
+ if(para){var e=document.getElementById(para);if(e)setTimeout(function(){e.scrollIntoView({behavior:'smooth',block:'start'})},30);}else window.scrollTo(0,0);ligar();}
 function topo(t,sub){return'<div class="topo"><div class="marca">'+LOGO+'<div>Grana em Ordem<small>Sai do Vermelho · plano completo</small></div></div><h1>'+t+'</h1>'+(sub?'<p style="color:#C9DEE5;font-size:14px;margin-top:6px">'+sub+'</p>':'')+'</div>'}
 
 function tBoas(){return topo('Monte o seu plano para pagar as dívidas.','Você coloca as dívidas e quanto cabe no mês. O app organiza a ordem de pagamento e mostra uma estimativa de quando elas podem acabar.')+
@@ -241,7 +251,7 @@ function tDiag(){
   '<label>Nome (para você reconhecer)</label><input id="fNome" placeholder="Ex.: Cartão de crédito" value="'+esc(f.nome)+'">'+
   '<div class="linha"><div><label>Quanto deve hoje</label><input id="fSaldo" inputmode="decimal" placeholder="R$ 0,00" value="'+(f.saldo!==''?String(f.saldo).replace('.',','):'')+'"></div><div><label>Parcela mínima</label><input id="fMin" inputmode="decimal" placeholder="R$ 0,00" value="'+(f.minimo!==''?String(f.minimo).replace('.',','):'')+'"></div></div>'+
   '<div class="linha"><div><label>Juros ao mês (%)</label><input id="fJur" inputmode="decimal" value="'+(f.juros!==''?String(+(f.juros*100).toFixed(2)).replace('.',','):String(+(tipo(f.tipo).j*100).toFixed(2)).replace('.',','))+'"></div><div><label>Dia do vencimento</label><input id="fDia" inputmode="numeric" placeholder="Ex.: 10" value="'+(f.dia||'')+'"></div></div>'+
-  '<p class="mut mt">Não sabe os juros? Deixamos um valor médio de mercado para esse tipo, só para começar (cartão: pelos dados do Banco Central em 2026, o rotativo ficou perto de 15% ao mês e o parcelamento da fatura perto de 9%). Não é a sua taxa: confira no contrato ou na fatura.</p>'+
+  '<p class="mut mt">Não sabe os juros? Deixamos um valor médio de mercado para esse tipo, só para começar (cartão: pelos dados do Banco Central em 2026, o rotativo ficou perto de 15% ao mês e o parcelamento da fatura perto de 9%). No cartão, a simulação usa o rotativo só no 1º mês e depois o parcelamento da fatura (cerca de 9% ao mês). Não é a sua taxa: confira no contrato ou na fatura e troque aqui.</p>'+
   '<button class="btn mt" data-a="addDiv">'+(ed&&ed.id?'Salvar alteração':ico('mais','p')+'Adicionar dívida')+'</button></div>'+
   (S.dividas.length?'<button class="btn verde" data-a="passo2">Pronto, próximo passo '+ico('seta','p')+'</button>':'')+(S.dividas.length&&S.orc?'<button class="btn sec mt" data-a="voltarRes">'+ico('volta','p')+'Voltar para o resumo</button>':'')+'</div>';}
  var smin=S.dividas.reduce(function(s,d){return s+d.minimo},0),sug=Math.max(S.orc||0,Math.ceil(smin*1.15/10)*10);
@@ -257,28 +267,39 @@ function tInicio(){
  var ganho=r0.meses-r.meses,ecoT=r0.juros-r.juros,mi=soMinimo(),rmin=simular(S.dividas,S.dividas.reduce(function(s,d){return s+(d.saldo>0.005?Math.min(d.minimo,d.saldo):0)},0),S.met),tot0=S.dividas.reduce(function(s,d){return s+d.saldo},0);
  var alvo=r.dividas.filter(function(x){return x.saldo>=0})[0];
  var anos=Math.floor(r.meses/12),mm=r.meses%12;
+ var mostraData=r.ok&&!r.cresce;/* parcela que faz o saldo crescer não tem data de quitação */
+ var txtEcoT=(S.turbo&&ganho>0)?(ecoT>0.5?'na simulação: '+tempo(ganho)+' antes · '+brl0(ecoT)+' a menos de juros':'na simulação: '+tempo(ganho)+' antes · economia de tempo (juros no teto legal)'):(S.turbo&&r.cresce?'o saldo ainda cresce na simulação':'arraste para ver');
+ var txtComp=(mi.ok&&mi.meses>r.meses)?((mi.juros-r.juros)>0.5?'<p class="mut mt">Na simulação, você terminaria '+tempo(mi.meses-r.meses)+' antes e pagaria cerca de '+brl0(mi.juros-r.juros)+' a menos de juros.</p>':(r.tetoAtingido||rmin.tetoAtingido?'<p class="mut mt">Na simulação, a economia aqui é de tempo, '+tempo(mi.meses-r.meses)+': nos dois casos os juros batem no teto legal de '+brl0(r.tetoTotal)+'. O total pago seria parecido; o plano termina antes.</p>':'<p class="mut mt">Na simulação, a economia aqui é de tempo, '+tempo(mi.meses-r.meses)+': os juros ficam parecidos nos dois casos e o plano termina antes.</p>')):'';
  return topo('Sua simulação',S.dividas.length+(S.dividas.length===1?' dívida':' dívidas')+' · '+brl(S.dividas.reduce(function(s,d){return s+d.saldo},0))+' no total')+'<div class="pad" style="margin-top:-6px">'+
  '<button class="btn sec" data-a="editar" style="margin-bottom:12px">'+ico('lapis','p')+'Adicionar ou mudar dívidas</button>'+
  (r.avisos.length?'<div class="aviso">'+ico('alerta','p')+'<span>'+r.avisos.join('<br>')+'</span></div>':'')+
- '<div class="hero"><div class="rot">Estimativa da simulação</div><div class="data">'+(r.ok?cap(nomeMes(r.meses)):'—')+'</div>'+(r.ok?'<p class="cond">se você pagar '+brl0(S.orc+S.turbo)+' todo mês e os juros não mudarem</p>':'')+
- (r.ok?'<div class="cont"><div><b>'+anos+'</b><span>'+(anos===1?'ano':'anos')+'</span></div><div><b>'+mm+'</b><span>'+(mm===1?'mês':'meses')+'</span></div><div><b>'+brl0(r.juros)+'</b><span>de juros</span></div></div>':'')+'<div><span class="selo-sim">'+ico('info','p')+'Simulação · não é promessa</span></div>'+
- '<div class="turbo"><b>'+ico('subir','p')+'E se sobrar um pouco a mais?</b><input type="range" id="turbo" min="0" max="'+Math.max(500,Math.ceil(S.orc/100)*100)+'" step="25" value="'+S.turbo+'"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px"><span style="white-space:nowrap">+ <b id="tv">'+brl0(S.turbo)+'</b>/mês</span><span class="ganho" id="tg" style="text-align:right">'+(S.turbo&&ganho>0?'na simulação: '+tempo(ganho)+' antes · '+brl0(ecoT)+' a menos de juros':'arraste para ver')+'</span></div></div></div>'+
- (r.ok&&mi.meses>r.meses?'<div class="card mt"><h3>Comparando com pagar só o mínimo</h3>'+barra2('Com '+brl0(S.orc+S.turbo)+' por mês',tempo(r.meses)+' · '+brl0(r.juros)+' de juros',r.meses/Math.max(mi.meses,r.meses))+barra2('Só as parcelas mínimas',(mi.ok?tempo(mi.meses):'não termina')+' · '+brl0(mi.juros)+' de juros',mi.ok?mi.meses/Math.max(mi.meses,r.meses):1,1)+(mi.ok?'<p class="mut mt">Na simulação, você terminaria '+tempo(mi.meses-r.meses)+' antes e pagaria cerca de '+brl0(Math.max(0,mi.juros-r.juros))+' a menos de juros.</p>':'')+'<p class="mut" style="font-size:12.5px;margin-top:6px">Usa as parcelas mínimas que você informou. No cartão (rotativo e parcelamento da fatura), a simulação limita os juros a 100% da dívida, como manda a Lei 14.690/2023.</p></div>':'')+
- (r.ok?'<div class="card"><h3>Saldo estimado mês a mês</h3><div class="leg"><span style="--c:#0E9F6E">Seu plano</span><span style="--c:#E8875B">Só o mínimo</span></div>'+linhaTempo([tot0].concat(r.serie),[tot0].concat(rmin.serie))+marcos([tot0].concat(r.serie),[tot0].concat(rmin.serie))+'<p class="mut" style="font-size:12.5px">Simulação com juros constantes. Na vida real, os juros podem mudar.</p></div>'+
+ (r.cresce?'<div class="aviso">'+ico('alerta','p')+'<span><b>Com '+brl0(S.orc+S.turbo)+' por mês, os juros de cerca de '+brl0(r.jurosMes1)+' comem a parcela inteira: o saldo cresce na simulação.</b><br>Para a dívida começar a cair, seria preciso pagar mais de '+brl0(r.minParaCair)+' por mês, na simulação. Vale negociar a dívida ou aumentar o valor do mês.</span></div>':'')+
+ ((S.orc+S.turbo)<=r.somaMin+0.005&&!r.cresce?'<div class="aviso">'+ico('alerta','p')+'<span>Você está pagando só o mínimo: com esse valor, o saldo quase não cai na simulação.</span></div>':'')+
+ '<div class="hero"><div class="rot">Estimativa da simulação</div><div class="data" id="heroData">'+(mostraData?cap(nomeMes(r.meses)):'—')+'</div>'+(mostraData?'<p class="cond" id="heroCond">se você pagar '+brl0(S.orc+S.turbo)+' todo mês e os juros não mudarem</p>':'<p class="cond" id="heroCond">sem data: a parcela não cobre os juros na simulação</p>')+
+ (mostraData?'<div class="cont"><div><b id="heroAnos">'+anos+'</b><span>'+(anos===1?'ano':'anos')+'</span></div><div><b id="heroMeses">'+mm+'</b><span>'+(mm===1?'mês':'meses')+'</span></div><div><b id="heroJuros">'+brl0(r.juros)+'</b><span>de juros</span></div></div>':'')+'<div><span class="selo-sim">'+ico('info','p')+'Simulação · não é promessa</span></div>'+
+ '<div class="turbo"><b>'+ico('subir','p')+'E se sobrar um pouco a mais?</b><input type="range" id="turbo" min="0" max="'+Math.max(500,Math.ceil(S.orc/100)*100)+'" step="25" value="'+S.turbo+'"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px"><span style="white-space:nowrap">+ <b id="tv">'+brl0(S.turbo)+'</b>/mês</span><span class="ganho" id="tg" style="text-align:right">'+txtEcoT+'</span></div></div></div>'+
+ (r.ok&&mi.meses>r.meses?'<div class="card mt"><h3>Comparando com pagar só o mínimo</h3>'+barra2('Com '+brl0(S.orc+S.turbo)+' por mês',tempo(r.meses)+' · '+brl0(r.juros)+' de juros',r.meses/Math.max(mi.meses,r.meses))+barra2('Só as parcelas mínimas',(mi.ok?tempo(mi.meses):'não termina')+' · '+brl0(mi.juros)+' de juros',mi.ok?mi.meses/Math.max(mi.meses,r.meses):1,1)+txtComp+'<p class="mut" style="font-size:12.5px;margin-top:6px">Usa as parcelas mínimas que você informou. No cartão (rotativo e parcelamento da fatura), a simulação limita os juros a 100% da dívida, como manda a Lei 14.690/2023.'+(rmin.cresce?' Pagando só o mínimo, os juros de cerca de '+brl0(rmin.jurosMes1)+' também comem a parcela: o saldo cresce na simulação.':'')+'</p></div>':'')+
+ (r.ok?'<div class="card"><h3>Saldo estimado mês a mês</h3><div class="leg"><span style="--c:#0E9F6E">Seu plano</span><span style="--c:#E8875B">Só o mínimo</span></div>'+linhaTempo([tot0].concat(r.serie),[tot0].concat(rmin.serie),r.mesTeto)+marcos([tot0].concat(r.serie),[tot0].concat(rmin.serie))+(r.tetoAtingido?'<p class="mut" style="font-size:12.5px">No '+r.mesTeto+'º mês da simulação, os juros do cartão batem no teto legal de 100% — a partir daí o saldo cai mais rápido, na simulação.</p>':'')+(rmin.serie.length>r.serie.length?'<p class="mut" style="font-size:12.5px">Só o mínimo continua além do gráfico, até '+curtoMes(rmin.serie.length-1)+'.</p>':'')+'<p class="mut" style="font-size:12.5px">Simulação com juros constantes. Na vida real, os juros podem mudar.</p></div>'+
  '<div class="card"><h3>Para onde vai o dinheiro</h3><p class="mut">Na simulação, do total de '+brl0(r.total)+' que você pagaria:</p><div class="pilha"><i style="width:'+((1-r.juros/(r.total||1))*100).toFixed(1)+'%;background:var(--marca)"></i><i style="width:'+(r.juros/(r.total||1)*100).toFixed(1)+'%;background:var(--alerta)"></i></div><div class="leg"><span style="--c:#0F4C5C">Dívida: '+brl0(r.total-r.juros)+'</span><span style="--c:#E8875B">Juros: '+brl0(r.juros)+'</span></div></div>':'')+
  '<div class="card mt"><h3>Qual caminho você prefere?</h3><div class="met"><div class="op'+(S.met==='neve'?' on':'')+'" data-met="neve"><b>Bola de neve</b><span class="mut">Menor dívida primeiro</span><div class="v">1ª dívida zerada: '+(primeira(neve)?'mês '+primeira(neve):'—')+'</div><span class="mut">Juros: '+brl0(neve.juros)+'</span></div><div class="op'+(S.met==='avalanche'?' on':'')+'" data-met="avalanche"><b>Avalanche</b><span class="mut">Juros mais alto primeiro</span><div class="v">'+(eco>1?'Economiza '+brl0(eco):(eco<-1?'Custa '+brl0(-eco)+' a mais':'Mesmo custo'))+'</div><span class="mut">Juros: '+brl0(ava.juros)+'</span></div></div>'+
  '<p class="mut mt">'+(eco<-1?'Nas suas dívidas, a bola de neve sai mais barata. Por lei, os juros do rotativo e do parcelamento da fatura não podem passar do valor da dívida, então atacar primeiro a taxa mais alta não compensa aqui.':eco>1?'A avalanche paga menos juros. A bola de neve dá a primeira vitória mais cedo, o que ajuda a não desistir. As duas funcionam: escolha a que você vai seguir.':'Nas suas dívidas, os dois caminhos custam quase o mesmo. Vá de bola de neve para comemorar vitórias mais cedo.')+'</p></div>'+
  (alvo?'<div class="card"><h3>'+ico('alvo','p')+'Seu foco agora</h3><div class="divida alvo"><div class="ordem">1</div><div class="info"><div class="nome">'+esc(alvo.nome)+'</div><div class="mut">Pague o mínimo em todas e coloque o resto aqui. Na simulação, ela termina em <b>'+cap(nomeMes(alvo.mq||r.meses))+'</b>.</div></div></div><button class="btn sec mt" data-t2="plano">Ver o plano mês a mês</button></div>':'')+
  '<button class="btn sec mt" data-a="share">'+ico('share','p')+'Compartilhar meu progresso</button>'+(PAGO?'':'<div class="card mt"><h3>Plano completo</h3><p class="mut">Plano mês a mês, simulador de acordo com mensagens prontas, lembretes na agenda e acompanhamento com conquistas.</p><a class="btn mt" href="'+OFERTA+'">Ver o plano completo · R$ 27</a></div>')+'<div class="card mt"><h3>Recebeu uma proposta?</h3><p class="mut">Simule o acordo para comparar com seguir pagando e use as mensagens prontas para pedir a proposta por escrito.</p><button class="btn mt" data-t2="negociar">Simular um acordo</button></div>'+RODAPE+'</div>';}
-function barra2(rot,val,frac,min){return'<div class="mt"><div style="display:flex;justify-content:space-between;gap:10px;font-size:14px"><span>'+rot+'</span><b style="text-align:right">'+val+'</b></div><div class="barra'+(min?' min':'')+'"><i style="width:'+Math.max(3,Math.min(100,frac*100)).toFixed(1)+'%"></i></div></div>'}
+function barra2(rot,val,frac,min){return'<div class="mt"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 10px;font-size:14px"><span>'+rot+'</span><b style="text-align:right">'+val+'</b></div><div class="barra'+(min?' min':'')+'"><i style="width:'+Math.max(3,Math.min(100,frac*100)).toFixed(1)+'%"></i></div></div>'}
 function marcos(a,b){var v=function(h,i){if(!h)return'';var x=i<h.length?h[i]:0;return x<=0.5?'quitado':brl0(x)};
  var lin=[0,3,6,12].filter(function(i){return i===0||i<a.length||(b&&i<b.length)}).map(function(i){return'<tr><td>'+(i?'em '+i+' meses':'hoje')+'</td><td><b>'+v(a,i)+'</b></td>'+(b?'<td>'+v(b,i)+'</td>':'')+'</tr>'}).join('');
  return'<table class="marcos"><thead><tr><th></th><th>Seu plano</th>'+(b?'<th>Só o mínimo</th>':'')+'</tr></thead><tbody>'+lin+'</tbody></table>'}
-function linhaTempo(a,b){var W=320,H=150,L=8,R=8,T=12,B=26,n=Math.max(a.length,b?Math.min(b.length,a.length*3):0)-1;if(n<1)n=1;var top=Math.max(a[0],b?b[0]:0)||1;
- function pts(h){var o=[];for(var i=0;i<=Math.min(n,h.length-1);i++)o.push((L+(W-L-R)*i/n).toFixed(1)+','+(T+(H-T-B)*(1-h[i]/top)).toFixed(1));return o.join(' ')}
- var s='<svg class="grafico" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Saldo estimado mês a mês">';for(var g=0;g<=2;g++){var y=T+(H-T-B)*g/2;s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#E3E9EC" stroke-width="1"/>'}
- if(b)s+='<polyline points="'+pts(b)+'" fill="none" stroke="#E8875B" stroke-width="2.5" stroke-dasharray="5 4"/>';s+='<polyline points="'+pts(a)+'" fill="none" stroke="#0E9F6E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
- s+='<text x="'+L+'" y="'+(H-6)+'" font-size="11" fill="#5C6F78">hoje</text><text x="'+(W-R)+'" y="'+(H-6)+'" font-size="11" fill="#5C6F78" text-anchor="end">'+curtoMes(n)+'</text></svg>';return s}
+function linhaTempo(a,b,mesTeto){var W=320,H=158,L=44,R=8,T=14,B=30,n=a.length-1;if(n<1)n=1;
+ var top=0;a.concat(b||[]).forEach(function(v){if(v>top)top=v});top=top||1;
+ function X(i){return L+(W-L-R)*i/n}function Y(v){return T+(H-T-B)*(1-v/top)}
+ function pts(h){var o=[];for(var i=0;i<=Math.min(n,h.length-1);i++)o.push(X(i).toFixed(1)+','+Y(h[i]).toFixed(1));return o.join(' ')}
+ var s='<svg class="grafico" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Saldo estimado mês a mês">';
+ for(var g=0;g<=2;g++){var v=top*(1-g/2),y=Y(v);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'" stroke="#E3E9EC" stroke-width="1"/><text x="'+(L-4)+'" y="'+(y+3.5)+'" font-size="10" fill="#5C6F78" text-anchor="end">'+brl0(v)+'</text>'}
+ if(b)s+='<polyline points="'+pts(b)+'" fill="none" stroke="#E8875B" stroke-width="2.5" stroke-dasharray="5 4" stroke-linejoin="round"/>';
+ s+='<polyline points="'+pts(a)+'" fill="none" stroke="#0E9F6E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>';
+ if(mesTeto&&mesTeto<=n){var xm=X(mesTeto);s+='<line x1="'+xm+'" x2="'+xm+'" y1="'+T+'" y2="'+(H-B)+'" stroke="#0F4C5C" stroke-width="1" stroke-dasharray="3 3"/><circle cx="'+xm+'" cy="'+Y(a[mesTeto]||0)+'" r="4" fill="#0F4C5C"/>';}
+ [0,3,6,12].forEach(function(i){if(i>n)return;var xm=X(i);s+='<text x="'+xm+'" y="'+(H-16)+'" font-size="10" fill="#5C6F78" text-anchor="middle">'+(i===0?'hoje':i+'m')+'</text>'});
+ s+='<text x="'+(W-R)+'" y="'+(H-4)+'" font-size="11" fill="#5C6F78" text-anchor="end">'+curtoMes(n)+'</text></svg>';return s}
 function tempo(m){var a=Math.floor(m/12),b=m%12;return(a?a+(a>1?' anos':' ano'):'')+(a&&b?' e ':'')+(b?b+(b>1?' meses':' mês'):'')}
 function soMinimo(){var r={meses:0,juros:0,ok:true};S.dividas.forEach(function(d){if(d.saldo<=0)return;var x=simular([d],d.minimo,'neve');r.juros+=x.juros;r.meses=Math.max(r.meses,x.meses);if(!x.ok)r.ok=false});return r}
 var BLOQ={plano:['cal','Seu plano mês a mês','Quanto pagar em cada dívida, todo mês, na ordem sugerida, com a estimativa de quando cada uma termina.'],
@@ -307,14 +328,19 @@ function tNeg(){
  var d=S.dividas.filter(function(x){return x.id===neg.id})[0],res='';
  var v=num(neg.valor),n=parseInt(neg.parc)||0,vp=num(neg.vparc);
  if((neg.modo==='avista'&&v>0)||(neg.modo==='parcelado'&&n>0&&vp>0)){
-  var base=sim(S.turbo),nova=S.dividas.map(function(x){return Object.assign({},x)}),al=nova.filter(function(x){return x.id===d.id})[0],custo=0,orc=S.orc+S.turbo;
+  var base=sim(0),nova=S.dividas.map(function(x){return Object.assign({},x)}),al=nova.filter(function(x){return x.id===d.id})[0],custo=0,orc=S.orc;/* acordo compara com o valor do plano (S.orc); o extra do controle 'E se sobrar…' NÃO entra aqui e nunca é herdado em silêncio */
   if(neg.modo==='avista'){al.saldo=0;custo=v;}else{al.saldo=n*vp;al.juros=0;al.minimo=vp;al.tipo='acordo';}
-  var com=simular(nova,orc,S.met),totB=base.total,totC=com.total+custo,eco=totB-totC,desc=neg.modo==='avista'?1-v/d.saldo:1-(n*vp)/d.saldo;
-  res='<div class="card"><h3>Resultado</h3><p>Desconto sobre o que você deve hoje: <b class="'+(desc>0?'ok':'ruim')+'">'+Math.round(desc*100)+'%</b></p><p class="mt">Se as condições forem essas, no total você '+(eco>0?'<b class="ok">pagaria cerca de '+brl0(eco)+' a menos</b>':'<b class="ruim">pagaria cerca de '+brl0(-eco)+' a mais</b>')+' do que no plano atual.</p>'+
-  (com.ok?'<p class="mt">Nova estimativa: <b>'+cap(nomeMes(com.meses))+'</b>'+(base.meses-com.meses>0?' <span class="tag v">'+(base.meses-com.meses)+' meses antes</span>':'')+'</p>':'')+
+  var com=simular(nova,orc,S.met),totB=base.total,totC=com.total+custo,eco=totB-totC,desc=neg.modo==='avista'?1-v/d.saldo:1-(n*vp)/d.saldo,totProp=neg.modo==='avista'?v:n*vp,acima=totProp-d.saldo;
+  var difM=base.meses-com.meses;
+  res='<div class="card" id="resAcordo"><h3>Resultado</h3><p class="mut">Comparação feita com '+brl0(orc)+' por mês'+(S.turbo>0?' (valor do seu plano; o extra de '+brl0(S.turbo)+' do controle “E se sobrar…” não entra nesta comparação)':'')+'.</p>'+
+  (desc>0?'<p class="mt">Desconto sobre o que você deve hoje: <b class="ok">'+Math.round(desc*100)+'%</b></p>':'<p class="mt"><b class="ruim">Não há desconto: a proposta custa '+brl0(acima)+' a mais que a dívida ('+Math.round(-desc*100)+'% a mais).</b></p>')+
+  (neg.modo==='parcelado'?'<p class="mt">Parcelado: '+n+' parcelas de '+brl0(vp)+' · total '+brl0(totProp)+'.</p>':'')+
+  '<p class="mt">Se as condições forem essas, no total você '+(eco>0?'<b class="ok">pagaria cerca de '+brl0(eco)+' a menos</b>':'<b class="ruim">pagaria cerca de '+brl0(-eco)+' a mais</b>')+' do que no plano atual.</p>'+
+  (com.ok?'<p class="mt">Nova estimativa: <b>'+cap(nomeMes(com.meses))+'</b>'+(difM>0?' <span class="tag v">'+tempo(difM)+' antes</span>':difM<0?' <span class="tag">'+tempo(-difM)+' depois</span>':'')+'</p>':'')+
   (neg.modo==='avista'&&v>S.orc?'<div class="aviso mt">'+ico('alerta','p')+'<span>Esse valor à vista é maior do que o que cabe no seu mês. Só aceite se já tiver o dinheiro guardado.</span></div>':'')+
-  '<p class="mut mt">'+(eco>0?'Na simulação, a proposta sai mais barata. É uma estimativa: peça o acordo por escrito antes de pagar.':'Na simulação, a proposta não sai mais barata. Vale pedir uma condição melhor: use a contraproposta abaixo.')+'</p></div>';
-  if(!S.negociou){S.negociou=true;salvar();setTimeout(function(){ganhar('neg')},300);}}
+  '<p class="mut mt">'+(eco>0?(acima>0?'Na simulação, a proposta sairia mais barata no total porque evita juros futuros — mas ela custa '+brl0(acima)+' a mais do que você deve hoje. É uma estimativa: peça o acordo por escrito antes de pagar.':'Na simulação, a proposta sai mais barata. É uma estimativa: peça o acordo por escrito antes de pagar.'):'Na simulação, a proposta não sai mais barata. Vale pedir uma condição melhor: use a contraproposta abaixo.')+'</p>'+
+  '<p class="mut" style="font-size:12.5px">Conquista registrada: Simulou um acordo — veja em Progresso.</p></div>';
+  if(!S.negociou){S.negociou=true;if(!S.conq.neg)S.conq.neg=Date.now();salvar();/* sem toast e sem confete por cima do resultado */}}
  var alvoDesc=Math.round(d.saldo*(d.juros>=0.06?0.4:0.7));
  var msgs=[
   ['Pedir proposta','Olá! Tenho uma dívida de '+tipo(d.tipo).n.toLowerCase()+' com vocês ('+d.nome+') e quero resolver. Hoje o saldo está em '+brl(d.saldo)+'. Gostaria de saber quais são as condições para quitar à vista e parcelado, com desconto de juros e multa. Podem me enviar a proposta por escrito?'],
@@ -360,8 +386,8 @@ var A={
   if(ed&&ed.id){var d=S.dividas.filter(function(x){return x.id===ed.id})[0];var dif=f.saldo-d.saldo;Object.assign(d,f);d.inicial=Math.max(d.inicial+dif,f.saldo)}else{f.id=Date.now().toString(36);f.inicial=f.saldo;S.dividas.push(f)}
   ed=null;salvar();render()},
  passo1:function(){passo=1;render()},passo2:function(){passo=2;render()},
- calcular:function(){var o=num(document.getElementById('fOrc').value);if(!o){toast('Coloque um valor por mês');return}S.orc=o;salvar();ganhar('diag');aba='inicio';render();setTimeout(confete,200);try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'evento-data-calculada-completo',title:'evento-data-calculada-completo',event:true})}catch(e){}},
- simAc:function(){render()},
+ calcular:function(){var o=num(document.getElementById('fOrc').value);if(!o){toast('Coloque um valor por mês');return}S.orc=o;salvar();ganhar('diag');aba='inicio';render();try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'evento-data-calculada-completo',title:'evento-data-calculada-completo',event:true})}catch(e){}},
+ simAc:function(){guardaNeg();var v=num(neg.valor),n=parseInt(neg.parc)||0,vp=num(neg.vparc);if(neg.modo==='avista'&&!(v>0)){toast('Preencha o valor da proposta para comparar');return}if(neg.modo==='parcelado'&&(!(n>0)||!(vp>0))){toast('Preencha o número de parcelas e o valor de cada uma para comparar');return}render('resAcordo')},
  pagar:function(){var id=document.getElementById('pDiv').value,v=num(document.getElementById('pV').value);if(!v){toast('Coloque o valor pago');return}var d=S.dividas.filter(function(x){return x.id===id})[0];d.saldo=Math.max(0,d.saldo-v);S.pagos.push({id:id,v:v,t:Date.now()});salvar();toast('Pagamento registrado! Faltam '+brl0(d.saldo));checar();render()},
  share:function(){var c=document.getElementById('card');if(!c){c=document.createElement('canvas');c.width=1080;c.height=1350;desenharCard(c)}c.toBlob(function(b){var f=new File([b],'sai-do-vermelho.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:'Simule de graça quando as suas dívidas podem acabar: '+location.origin+'/sai-do-vermelho/'}).catch(function(){})}else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sai-do-vermelho.png';a.click()}})},
  ics:function(){var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Grana em Ordem//Sai do Vermelho//PT','CALSCALE:GREGORIAN'],h=new Date(),st=function(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
@@ -383,15 +409,22 @@ function ligar(){
  [].forEach.call(app.querySelectorAll('[data-a]'),function(b){b.onclick=function(){A[b.dataset.a]()}});
  [].forEach.call(app.querySelectorAll('[data-t2]'),function(b){b.onclick=function(){ir(b.dataset.t2)}});
  [].forEach.call(app.querySelectorAll('[data-tipo]'),function(b){b.onclick=function(){var keep=document.getElementById('fNome')?lerForm():{};ed=Object.assign({},ed||{},keep,{tipo:b.dataset.tipo,juros:tipo(b.dataset.tipo).j});if(!keep.saldo)ed.saldo='';if(!keep.minimo)ed.minimo='';render()}});
- [].forEach.call(app.querySelectorAll('[data-del]'),function(b){b.onclick=function(){S.dividas=S.dividas.filter(function(d){return d.id!==b.dataset.del});salvar();render()}});
+ [].forEach.call(app.querySelectorAll('[data-del]'),function(b){b.onclick=function(){if(!b.dataset.conf){b.dataset.conf='1';toast('Toque de novo para remover esta dívida');setTimeout(function(){delete b.dataset.conf},3000);return}delete b.dataset.conf;S.dividas=S.dividas.filter(function(d){return d.id!==b.dataset.del});salvar();render()}});
  [].forEach.call(app.querySelectorAll('[data-ed]'),function(b){b.onclick=function(){ed=Object.assign({},S.dividas.filter(function(d){return d.id===b.dataset.ed})[0]);render()}});
  [].forEach.call(app.querySelectorAll('[data-met]'),function(b){b.onclick=function(){S.met=b.dataset.met;salvar();ganhar('plano');render()}});
  [].forEach.call(app.querySelectorAll('[data-nm]'),function(b){b.onclick=function(){guardaNeg();neg.modo=b.dataset.nm;render()}});
  [].forEach.call(app.querySelectorAll('[data-cp]'),function(b){b.onclick=function(){var t=b.parentNode.previousSibling.textContent;try{navigator.clipboard.writeText(t).then(function(){toast('Mensagem copiada')},function(){toast('Segure o texto para copiar')})}catch(e){toast('Segure o texto para copiar')}}});
  [].forEach.call(app.querySelectorAll('[data-tema]'),function(b){b.onclick=function(){var t=b.dataset.tema;if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');try{localStorage.setItem('sdv_tema',t)}catch(e){}}});
  var nd=document.getElementById('nDiv');if(nd)nd.onchange=function(){neg={id:nd.value,modo:neg.modo,valor:'',parc:'',vparc:''};render()};
- var sa=app.querySelector('[data-a="simAc"]');if(sa)sa.onclick=function(){guardaNeg();render()};
- var tr=document.getElementById('turbo');if(tr)tr.oninput=function(){S.turbo=+tr.value;salvar();var r0=sim(0),r=sim(S.turbo),g=r0.meses-r.meses;document.getElementById('tv').textContent=brl0(S.turbo);document.getElementById('tg').textContent=S.turbo?(g>0?'na simulação: '+tempo(g)+' antes · '+brl0(r0.juros-r.juros)+' a menos de juros':'quase nada muda'):'arraste para ver';clearTimeout(tr._t);tr._t=setTimeout(render,700)};
+ var sa=app.querySelector('[data-a="simAc"]');if(sa)sa.onclick=function(){A.simAc()};
+ var tr=document.getElementById('turbo');if(tr){tr.oninput=function(){S.turbo=+tr.value;salvar();var r0=sim(0),r=sim(S.turbo),g=r0.meses-r.meses,ecoT=r0.juros-r.juros;
+  document.getElementById('tv').textContent=brl0(S.turbo);
+  document.getElementById('tg').textContent=S.turbo?(g>0?(ecoT>0.5?'na simulação: '+tempo(g)+' antes · '+brl0(ecoT)+' a menos de juros':'na simulação: '+tempo(g)+' antes · economia de tempo (juros no teto legal)'):(r.cresce?'o saldo ainda cresce na simulação':'quase nada muda')):'arraste para ver';
+  var hd=document.getElementById('heroData'),hc=document.getElementById('heroCond');
+  if(hd&&hc){var ok=r.ok&&!r.cresce;hd.textContent=ok?cap(nomeMes(r.meses)):'—';hc.textContent=ok?('se você pagar '+brl0(S.orc+S.turbo)+' todo mês e os juros não mudarem'):'sem data: a parcela não cobre os juros na simulação';}
+  var ha=document.getElementById('heroAnos'),hm=document.getElementById('heroMeses'),hj=document.getElementById('heroJuros');
+  if(ha&&hm&&hj){ha.textContent=Math.floor(r.meses/12);hm.textContent=r.meses%12;hj.textContent=brl0(r.juros);}};
+  tr.onchange=function(){render()};/* render completo só ao soltar: a pausa no arraste não interrompe mais */}
  var im=document.getElementById('imp');if(im)im.onchange=function(){var f=im.files[0];if(!f)return;f.text().then(function(t){try{var o=JSON.parse(t);if(!o.dividas)throw 0;S=o;salvar();toast('Cópia restaurada');aba='inicio';render()}catch(e){toast('Arquivo inválido')}})};
  if(document.getElementById('card'))desenharCard();}
 function guardaNeg(){var g=function(i){var e=document.getElementById(i);return e?e.value:''};if(document.getElementById('nV'))neg.valor=g('nV');if(document.getElementById('nP')){neg.parc=g('nP');neg.vparc=g('nVP')}}
