@@ -8,114 +8,144 @@
 <meta name="description" content="Simule quanto tempo levaria para pagar suas dívidas, compare propostas de acordo e organize a ordem de pagamento. Simulação grátis, sem CPF e sem cadastro.">
 <meta property="og:title" content="Sai do Vermelho · Organize e simule as suas dívidas">
 <meta property="og:description" content="Simulação grátis, sem CPF e sem cadastro. Os resultados são estimativas com os números que você colocar.">
-<link rel="icon" href="../icon-192.png">
+<meta property="og:image" content="tela_resultado.jpg">
+<meta name="theme-color" content="#0F4C5C">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
 <style>
-:root{--azul:#0E4D64;--azul2:#0A3A4C;--coral:#FF7A59;--creme:#FFF4E6;--texto:#1F2A30;--cinza:#5B6B73;--verde:#1F9D68}
+:root{--marca:#0F4C5C;--marca2:#0B3A47;--acao:#0E9F6E;--acao2:#0B8A5F;--acaoclaro:#E7F6EF;--alerta:#E8875B;--bg:#F4F7F8;--texto:#132A33;--cinza:#5C6F78;--linha:#E3E9EC;--suave:#EDF3F5}
 *{box-sizing:border-box;margin:0}
-body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--texto);background:#fff;line-height:1.55;font-size:16px}
+body{font-family:Inter,-apple-system,"Segoe UI",Roboto,system-ui,Arial,sans-serif;color:var(--texto);background:#fff;line-height:1.55;font-size:16px;-webkit-font-smoothing:antialiased}
+b,.valor{font-variant-numeric:tabular-nums}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
 .w{max-width:720px;margin:0 auto;padding:0 18px}
-header{background:linear-gradient(160deg,var(--azul),var(--azul2));color:#fff}
+header{background:linear-gradient(160deg,var(--marca),var(--marca2));color:#fff;overflow:hidden}
 .nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;max-width:720px;margin:0 auto}
-.marca{font-weight:800;letter-spacing:.5px;font-size:15px}
-.btn{display:block;background:var(--coral);color:#fff;text-decoration:none;font-weight:800;padding:16px 22px;border-radius:999px;font-size:17px;text-align:center;border:0}
-.btn.claro{background:#fff;color:var(--azul)}
-.btn.pq{display:inline-block;padding:9px 16px;font-size:14px}
-.hero{padding:22px 18px 40px;max-width:720px;margin:0 auto}
+.marca{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
+.marca small{display:block;font-weight:600;font-size:11px;opacity:.7;letter-spacing:1.2px;text-transform:uppercase}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--acao);color:#fff;text-decoration:none;font-weight:800;padding:16px 22px;border-radius:14px;font-size:17px;text-align:center;border:0;box-shadow:0 6px 16px rgba(14,159,110,.28);transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.claro{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(255,255,255,.35);box-shadow:none}
+.btn.pq{display:inline-flex;padding:9px 14px;font-size:14px;box-shadow:none}
+.hero{padding:16px 18px 0;max-width:720px;margin:0 auto}
+.selo{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:4px 11px;margin-bottom:14px}
 .hero h1{font-size:31px;line-height:1.15;letter-spacing:-.5px}
-.hero h1 span{color:#FFC6B5}
-.hero p.sub{color:#E3F0F4;font-size:17px;margin:14px 0 22px}
+.hero h1 span{color:#7FE0B8}
+.hero p.sub{color:#C9DEE5;font-size:16.5px;margin:12px 0 20px}
 .ctas{display:grid;gap:10px}
-.selos{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:16px;color:#CFE3EA;font-size:14px}
-section{padding:44px 0}
-h2{font-size:26px;line-height:1.2;letter-spacing:-.3px;margin-bottom:12px}
-.lead{color:var(--cinza);font-size:17px}
-.aviso{background:var(--creme);border-radius:14px;padding:12px 14px;font-size:14px;color:#6B4B2A;margin-top:14px}
-.comp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
-.comp div{border-radius:18px;padding:18px}
-.comp .ruim{background:#FFEDE7}.comp .bom{background:#E3F5EC}
-.comp b{display:block;font-size:24px;line-height:1.15;margin:4px 0}
-.comp .ruim b{color:#C2492C}.comp .bom b{color:var(--verde)}
-.comp span{font-size:14px}
-.tag{display:inline-block;font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px;margin-bottom:8px;letter-spacing:.5px}
-.tag.g{background:#E3F5EC;color:var(--verde)}.tag.p{background:#FFE3DA;color:#C2492C}.tag.b{background:#EEF1F3;color:var(--cinza)}
-.rec{background:#F2F8FA;border-radius:18px;padding:20px;margin-top:14px}
-.rec h3{font-size:19px;margin-bottom:6px}
-.rec p{color:var(--cinza);font-size:15px}
-.escuro{background:var(--azul);color:#fff}
-.lista{list-style:none;padding:0;margin-top:18px;display:grid;gap:10px}
-.lista li{padding-left:32px;position:relative}
-.lista li:before{content:"✓";position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
-.lista li.emb:before{content:"…";background:#5E8796}
-.preco{text-align:center;background:#fff;color:var(--texto);border-radius:24px;padding:30px 22px;box-shadow:0 20px 50px rgba(0,0,0,.18)}
-.preco .de{color:var(--cinza);font-size:15px}
-.preco .valor{font-size:60px;font-weight:900;color:var(--azul);letter-spacing:-2px;line-height:1;margin:8px 0}
+.selos{display:flex;flex-wrap:wrap;gap:6px 16px;margin:16px 0 26px;color:#B7D2DB;font-size:13.5px}
+.selos span{display:inline-flex;align-items:center;gap:6px}
+.selos svg{width:16px;height:16px}
+.fone{display:block;width:78%;max-width:300px;margin:0 auto -60px;border-radius:30px;border:7px solid #0A2E38;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+section{padding:46px 0}
+.topo-fone{padding-top:96px}
+h2{font-size:26px;line-height:1.2;letter-spacing:-.4px;margin-bottom:10px}
+.lead{color:var(--cinza);font-size:16.5px}
+.aviso{display:flex;gap:10px;background:var(--suave);border-radius:14px;padding:12px 14px;font-size:13.5px;color:var(--cinza);margin-top:14px}
+.aviso svg{color:var(--marca);width:18px;height:18px;margin-top:1px}
+.barras{display:grid;gap:14px;margin-top:20px;background:#fff;border:1px solid var(--linha);border-radius:18px;padding:18px}
+.barra .lin{display:flex;justify-content:space-between;gap:10px;font-size:14px;margin-bottom:6px}
+.trilho{height:12px;background:var(--suave);border-radius:99px;overflow:hidden}
+.trilho i{display:block;height:100%;border-radius:99px;background:var(--acao)}
+.min .trilho i{background:var(--alerta)}
+.rec{display:grid;grid-template-columns:1fr;gap:18px;align-items:center;margin-top:34px}
+.rec img{width:100%;max-width:290px;margin:0 auto;display:block;border-radius:26px;border:6px solid #0A2E38;box-shadow:0 18px 40px rgba(15,76,92,.22)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:11.5px;padding:4px 10px;border-radius:999px;margin-bottom:8px;letter-spacing:.6px;text-transform:uppercase}
+.tag.g{background:var(--acaoclaro);color:var(--acao2)}.tag.p{background:var(--suave);color:var(--marca)}
+.tag svg{width:14px;height:14px}
+.rec h3{font-size:21px;line-height:1.25;margin-bottom:6px;letter-spacing:-.2px}
+.rec p{color:var(--cinza)}
+.escuro{background:var(--marca);color:#fff}
+.lista{list-style:none;padding:0;margin-top:18px;display:grid;gap:12px}
+.lista li{display:flex;gap:12px;align-items:flex-start}
+.lista .ic{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.1);color:#7FE0B8;display:flex;align-items:center;justify-content:center;flex:0 0 36px}
+.lista b{display:block}
+.lista span.s{color:#B7D2DB;font-size:14px}
+.preco{text-align:center;background:#fff;color:var(--texto);border-radius:24px;padding:28px 22px;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.preco .de{color:var(--cinza);font-size:14.5px}
+.preco .valor{font-size:58px;font-weight:800;color:var(--marca);letter-spacing:-2px;line-height:1;margin:8px 0}
 .preco .valor small{font-size:20px;letter-spacing:0}
-.preco ul{text-align:left;margin:18px 0 20px;padding-left:20px;color:var(--cinza);font-size:15px}
+.preco ul{list-style:none;text-align:left;margin:18px 0 20px;padding:0;display:grid;gap:8px;font-size:14.5px;color:var(--cinza)}
+.preco li{display:flex;gap:8px}
+.preco li svg{color:var(--acao);width:18px;height:18px;margin-top:2px}
 .seg{display:grid;gap:12px;margin-top:20px}
-.card{background:#F2F8FA;border-radius:18px;padding:18px}
-.card b{display:block;font-size:17px;margin-bottom:4px}
-details{border-bottom:1px solid #E5E7EB;padding:16px 0}
-summary{font-weight:800;cursor:pointer;font-size:17px;list-style:none}
+.card{display:flex;gap:14px;background:var(--bg);border-radius:18px;padding:18px}
+.card .ic{width:42px;height:42px;border-radius:12px;background:#fff;color:var(--marca);display:flex;align-items:center;justify-content:center;flex:0 0 42px}
+.card b{display:block;font-size:16px;margin-bottom:2px}
+.card span{color:var(--cinza);font-size:14.5px}
+details{border-bottom:1px solid var(--linha);padding:16px 0}
+summary{font-weight:800;cursor:pointer;font-size:16.5px;list-style:none;display:flex;justify-content:space-between;gap:10px}
 summary::-webkit-details-marker{display:none}
-summary:after{content:"+";float:right;color:var(--coral);font-size:22px;line-height:1}
+summary:after{content:"+";color:var(--acao);font-size:22px;line-height:1}
 details[open] summary:after{content:"–"}
 details p{color:var(--cinza);margin-top:8px}
 .final{text-align:center}
-footer{background:var(--azul2);color:#9FC3CF;font-size:14px;padding:28px 0 96px;text-align:center}
+footer{background:var(--marca2);color:#9FC3CF;font-size:13px;padding:28px 0 100px;text-align:center;line-height:1.6}
 footer a{color:#fff}
 .fixo{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;max-width:480px;margin:0 auto}
-@media (min-width:821px){.hero h1{font-size:40px}.ctas{grid-template-columns:1fr 1fr}.fixo{display:none}footer{padding-bottom:28px}}
+@media (min-width:821px){.hero h1{font-size:40px}.ctas{grid-template-columns:1fr 1fr}.fixo{display:none}footer{padding-bottom:28px}.rec{grid-template-columns:1fr 1fr;gap:40px}.rec.inv img{order:2}}
 </style>
 <script data-goatcounter="https://granaemordem.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="cad" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+ <symbol id="cel" viewBox="0 0 24 24"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></symbol>
+ <symbol id="ok" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+ <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+ <symbol id="msg" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+ <symbol id="bal" viewBox="0 0 24 24"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0z"/></symbol>
+ <symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+ <symbol id="sino" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+ <symbol id="graf" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 6-7"/></symbol>
+ <symbol id="esc" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+ <symbol id="banco" viewBox="0 0 24 24"><path d="M3 21h18M5 21V10M19 21V10M9 21V10M15 21V10M2 10l10-6 10 6"/></symbol>
+ <symbol id="volta" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
+ <symbol id="dir" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+</svg>
 <header>
- <div class="nav"><div class="marca">GRANA EM ORDEM</div><a class="btn pq" data-ev="oferta2_topo_simular" href="../">Simular grátis</a></div>
+ <div class="nav"><div class="marca"><svg width="32" height="32" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="10" fill="#0E9F6E"/><path d="M9 23h4v-5H9zM15 23h4v-9h-4zM21 23h4V10h-4z" fill="#fff"/></svg><div>Grana em Ordem<small>Sai do Vermelho</small></div></div><a class="btn pq" data-ev="oferta2_topo_simular" href="../">Simular grátis</a></div>
  <div class="hero">
+  <span class="selo"><svg class="i" style="width:14px;height:14px"><use href="#info"/></svg>Simulação · não é promessa</span>
   <h1>Organize as suas dívidas e <span>simule o caminho</span> para pagar.</h1>
   <p class="sub">Coloque suas dívidas e quanto cabe no mês. O app mostra uma estimativa de quando você terminaria de pagar, compara com pagar só o mínimo e ajuda a avaliar propostas de acordo.</p>
-  <div class="ctas"><a class="btn" data-ev="oferta2_hero_simular" href="../">Fazer a simulação grátis</a><a class="btn claro" href="#preco">Ver o plano completo</a></div>
-  <div class="selos"><span>🔒 Sem CPF e sem senha</span><span>📱 Funciona no celular</span><span>✓ Simulação grátis</span></div>
+  <div class="ctas"><a class="btn" data-ev="oferta2_hero_simular" href="../">Fazer a simulação grátis <svg class="i" style="width:18px;height:18px"><use href="#dir"/></svg></a><a class="btn claro" href="#preco">Ver o plano completo</a></div>
+  <div class="selos"><span><svg class="i"><use href="#cad"/></svg>Sem CPF e sem senha</span><span><svg class="i"><use href="#cel"/></svg>Funciona no celular</span><span><svg class="i"><use href="#ok"/></svg>Simulação grátis</span></div>
+  <img class="fone" src="tela_resultado.jpg" alt="Tela do app com a estimativa da simulação e o selo Simulação, não é promessa" width="390" height="760">
  </div>
 </header>
 
-<section>
+<section class="topo-fone">
  <div class="w">
   <h2>Pagar só o mínimo costuma sair caro.</h2>
   <p class="lead">Um exemplo fictício, com cartão, cheque especial, crediário e empréstimo somando R$ 12.400:</p>
-  <div class="comp">
-   <div class="ruim"><span>Pagando só o mínimo</span><b>2 anos e 5 meses</b><span>mais de R$ 10 mil de juros</span></div>
-   <div class="bom"><span>Com R$ 240 a mais por mês, na ordem sugerida</span><b>1 ano e 4 meses</b><span>cerca de R$ 3 mil a menos de juros</span></div>
+  <div class="barras">
+   <div class="barra min"><div class="lin"><span>Pagando só o mínimo</span><b>11 anos e 3 meses</b></div><div class="trilho"><i style="width:100%"></i></div></div>
+   <div class="barra"><div class="lin"><span>Com R$ 1.800 por mês, na ordem sugerida</span><b>10 meses</b></div><div class="trilho"><i style="width:8%"></i></div></div>
   </div>
-  <p class="aviso">Exemplo com números inventados e juros médios de mercado. O seu resultado depende das suas dívidas, dos juros do seu contrato e de você conseguir pagar o valor todo mês. É uma simulação, não uma promessa.</p>
+  <p class="aviso"><svg class="i"><use href="#info"/></svg><span>Exemplo com números inventados e juros médios de mercado, com o mínimo estimado em juros do mês + 3% do saldo. O seu resultado depende das suas dívidas, dos juros do seu contrato e de você conseguir pagar o valor todo mês. É uma simulação, não uma promessa.</span></p>
  </div>
 </section>
 
-<section style="background:#FAFBFC;padding-top:36px">
+<section style="background:var(--bg)">
  <div class="w">
   <h2>O que o app faz</h2>
   <p class="lead">Abre no navegador do celular, sem baixar nada. Os números ficam salvos só no seu aparelho.</p>
-  <div class="rec"><span class="tag g">GRÁTIS</span><h3>Simulação de quando você terminaria de pagar</h3><p>Com as suas dívidas e o valor que cabe no mês, o app estima o mês em que a última seria paga e compara com pagar só o mínimo.</p></div>
-  <div class="rec"><span class="tag g">GRÁTIS</span><h3>1 simulação de acordo</h3><p>Recebeu uma proposta? Compare quanto ela soma com o que você pagaria seguindo como está. Vale para 1 dívida, e dá para ajustar a proposta quantas vezes quiser.</p></div>
-  <div class="rec"><span class="tag g">GRÁTIS</span><h3>Onde consultar as suas dívidas</h3><p>Links para os canais oficiais e gratuitos (Registrato do Banco Central, Serasa, consumidor.gov.br) e um checklist para não cair em golpe de falso acordo.</p></div>
-  <div class="rec"><span class="tag p">PLANO COMPLETO</span><h3>Plano mês a mês e ordem de pagamento</h3><p>Compara bola de neve e avalanche com os seus números e mostra quanto pagar em cada dívida, mês a mês.</p></div>
-  <div class="rec"><span class="tag p">PLANO COMPLETO</span><h3>Simulações de acordo ilimitadas e mensagens prontas</h3><p>Compare quantas propostas quiser e use mensagens prontas para pedir a proposta por escrito pelo WhatsApp. Quem negocia é você, direto com o credor.</p></div>
-  <div class="rec"><span class="tag p">PLANO COMPLETO</span><h3>Progresso e lembretes</h3><p>Registre os pagamentos, acompanhe a barra de progresso e coloque os vencimentos na agenda do celular.</p></div>
-  <div class="rec"><span class="tag b">EM PREPARAÇÃO</span><h3>Roteiro de ligação e plano de 21 missões</h3><p>Ainda não estão disponíveis. Não fazem parte do que você compra hoje.</p></div>
+  <div class="rec"><img src="tela_grafico.jpg" alt="Comparação com pagar só o mínimo e gráfico do saldo mês a mês" loading="lazy" width="390" height="760"><div><span class="tag g"><svg class="i"><use href="#ok"/></svg>Grátis</span><h3>Estimativa de quando você terminaria de pagar</h3><p>Com as suas dívidas e o valor que cabe no mês, o app estima o mês em que a última seria paga, compara com pagar só o mínimo e mostra o saldo mês a mês. Arraste o valor por mês e veja a estimativa mudar.</p></div></div>
+  <div class="rec inv"><img src="tela_acordo.jpg" alt="Simulação de proposta de acordo" loading="lazy" width="390" height="760"><div><span class="tag g"><svg class="i"><use href="#ok"/></svg>Grátis: 1 simulação</span><h3>Vale a pena aceitar este acordo?</h3><p>Recebeu uma proposta? Compare quanto ela soma com o que você pagaria seguindo como está. A simulação grátis vale para 1 dívida, e dá para ajustar a proposta quantas vezes quiser.</p></div></div>
+  <div class="rec"><img src="tela_canais.jpg" alt="Canais oficiais para consultar dívidas" loading="lazy" width="390" height="760"><div><span class="tag g"><svg class="i"><use href="#ok"/></svg>Grátis</span><h3>Onde consultar as suas dívidas</h3><p>Links para os canais oficiais e gratuitos (Registrato do Banco Central, Serasa, consumidor.gov.br) e um checklist para não cair em golpe de falso acordo.</p></div></div>
  </div>
 </section>
 
 <section class="escuro">
  <div class="w">
+  <span class="tag p"><svg class="i"><use href="#cad"/></svg>Plano completo</span>
   <h2>O que vem no plano completo</h2>
   <ul class="lista">
-   <li>App Sai do Vermelho completo, para usar no celular</li>
-   <li>Plano mês a mês com a ordem sugerida de pagamento</li>
-   <li>Comparação bola de neve x avalanche, com os seus números</li>
-   <li>Simulações de acordo ilimitadas</li>
-   <li>Mensagens prontas para pedir a proposta por escrito pelo WhatsApp</li>
-   <li>Lembretes de vencimento na agenda do celular</li>
-   <li>Barra de progresso e card para compartilhar sem mostrar valores</li>
+   <li><span class="ic"><svg class="i"><use href="#cal"/></svg></span><div><b>Plano mês a mês</b><span class="s">Quanto pagar em cada dívida, todo mês, comparando bola de neve e avalanche com os seus números.</span></div></li>
+   <li><span class="ic"><svg class="i"><use href="#bal"/></svg></span><div><b>Simulações de acordo ilimitadas</b><span class="s">Compare quantas propostas quiser, em quantas dívidas quiser.</span></div></li>
+   <li><span class="ic"><svg class="i"><use href="#msg"/></svg></span><div><b>Mensagens prontas para negociar</b><span class="s">Textos para pedir a proposta por escrito pelo WhatsApp. Quem negocia é você, direto com o credor.</span></div></li>
+   <li><span class="ic"><svg class="i"><use href="#sino"/></svg></span><div><b>Lembretes de vencimento</b><span class="s">Coloque os vencimentos na agenda do celular.</span></div></li>
+   <li><span class="ic"><svg class="i"><use href="#graf"/></svg></span><div><b>Progresso e card para compartilhar</b><span class="s">Registre os pagamentos, acompanhe a barra de progresso e compartilhe sem mostrar valores.</span></div></li>
   </ul>
  </div>
 </section>
@@ -127,12 +157,12 @@ footer a{color:#fff}
    <div class="valor"><small>R$</small> 27</div>
    <div class="de">no Pix ou no cartão</div>
    <ul>
-    <li>Acesso ao app logo após a confirmação do pagamento</li>
-    <li>Garantia de 7 dias: pediu reembolso nesse prazo, recebe o valor de volta</li>
-    <li>Pagamento processado pela Kiwify</li>
+    <li><svg class="i"><use href="#ok"/></svg><span>Acesso ao app logo após a confirmação do pagamento</span></li>
+    <li><svg class="i"><use href="#ok"/></svg><span>Garantia de 7 dias: pediu reembolso nesse prazo, recebe o valor de volta</span></li>
+    <li><svg class="i"><use href="#ok"/></svg><span>Pagamento processado pela Kiwify</span></li>
    </ul>
    <a class="btn" data-ev="oferta2_checkout" href="https://pay.kiwify.com.br/IONNKCa">Quero o plano completo</a>
-   <p class="de" style="margin-top:12px;font-size:13px">O app faz simulações e organiza as informações. Não negocia por você e não garante desconto, acordo ou prazo de quitação.</p>
+   <p class="de" style="margin-top:12px;font-size:12.5px">O app faz simulações e organiza as informações. Não negocia por você e não garante desconto, acordo ou prazo de quitação.</p>
   </div>
  </div>
 </section>
@@ -142,19 +172,19 @@ footer a{color:#fff}
   <h2>Compra segura, sem pegadinha</h2>
   <p class="lead">Tem muito golpe com renegociação de dívida por aí. Então, com todas as letras:</p>
   <div class="seg">
-   <div class="card"><b>🔒 Não pedimos CPF nem senha</b>O app funciona sem cadastro. Suas dívidas ficam salvas só no seu celular. Nós não vemos nada.</div>
-   <div class="card"><b>🚫 Não somos banco</b>Não emprestamos dinheiro, não negociamos no seu nome e não cobramos dívidas. Negociação, só pelos canais oficiais do credor.</div>
-   <div class="card"><b>↩️ 7 dias de garantia</b>Pagamento pela Kiwify. Pediu reembolso em até 7 dias, recebe o valor de volta.</div>
+   <div class="card"><span class="ic"><svg class="i"><use href="#cad"/></svg></span><div><b>Não pedimos CPF nem senha</b><span>O app funciona sem cadastro. Suas dívidas ficam salvas só no seu celular. Nós não vemos nada.</span></div></div>
+   <div class="card"><span class="ic"><svg class="i"><use href="#banco"/></svg></span><div><b>Não somos banco</b><span>Não emprestamos dinheiro, não negociamos no seu nome e não cobramos dívidas. Negociação, só pelos canais oficiais do credor.</span></div></div>
+   <div class="card"><span class="ic"><svg class="i"><use href="#volta"/></svg></span><div><b>7 dias de garantia</b><span>Pagamento pela Kiwify. Pediu reembolso em até 7 dias, recebe o valor de volta.</span></div></div>
   </div>
  </div>
 </section>
 
-<section style="background:#FAFBFC">
+<section style="background:var(--bg)">
  <div class="w">
   <h2>Perguntas frequentes</h2>
   <details><summary>Preciso baixar algo na loja de apps?</summary><p>Não. Você abre o link no navegador. Se quiser, toca em "Adicionar à tela inicial" para ter um ícone no celular.</p></details>
   <details><summary>Funciona no iPhone?</summary><p>Sim. No iPhone, abra pelo Safari. No Android, pelo Chrome.</p></details>
-  <details><summary>A simulação é grátis mesmo?</summary><p>Sim. A simulação de quando você terminaria de pagar, a comparação com o mínimo, 1 simulação de acordo e a lista de canais oficiais são grátis, sem cadastro. O plano completo custa R$ 27, pagamento único.</p></details>
+  <details><summary>A simulação é grátis mesmo?</summary><p>Sim. A estimativa de quando você terminaria de pagar, a comparação com o mínimo, o gráfico mês a mês, 1 simulação de acordo e a lista de canais oficiais são grátis, sem cadastro. O plano completo custa R$ 27, pagamento único.</p></details>
   <details><summary>O app garante que eu vou sair das dívidas?</summary><p>Não. O app faz contas com os números que você coloca e mostra estimativas. O resultado real depende dos juros do seu contrato, das propostas do credor e de você conseguir pagar o valor planejado.</p></details>
   <details><summary>Os juros do app são os do meu contrato?</summary><p>Não. O app sugere uma média de mercado para cada tipo de dívida, só para começar. Troque pelo valor da sua fatura ou contrato: quanto mais certo o número, mais próxima a estimativa.</p></details>
   <details><summary>Meus dados ficam com vocês?</summary><p>Não. Tudo fica salvo só no seu aparelho.</p></details>
