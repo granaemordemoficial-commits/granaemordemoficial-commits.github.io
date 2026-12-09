@@ -1,425 +1,261 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sai do Vermelho · Grana em Ordem</title>
+<meta name="description" content="Simule quando suas dívidas podem acabar e se uma proposta de acordo cabe no seu bolso. Grátis, sem CPF e sem cadastro.">
 <meta name="theme-color" content="#0E4D64">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Sai do Vermelho">
-<title>Sai do Vermelho</title>
 <style>
-:root{--azul:#0E4D64;--azul2:#0A3A4C;--coral:#FF7A59;--coral2:#E8603F;--verde:#1F9D68;--amarelo:#F2B84B;--bg:#F4F7F8;--card:#FFFFFF;--texto:#1F2A30;--cinza:#5B6B73;--linha:#E3E8EB;--suave:#EAF3F6}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0B1E26;--card:#12303B;--texto:#EAF2F5;--cinza:#9DB4BD;--linha:#1E4250;--suave:#163846}}
-:root[data-theme="dark"]{--bg:#0B1E26;--card:#12303B;--texto:#EAF2F5;--cinza:#9DB4BD;--linha:#1E4250;--suave:#163846}
+:root{--pet:#0E4D64;--pet2:#0A3A4C;--verde:#1F9D68;--verde2:#16805A;--verdeclaro:#E3F5EC;--coral:#FF7A59;--amarelo:#F2B84B;--amareloclaro:#FFF4DC;--vermelho:#C8453A;--vermelhoclaro:#FCE6E3;--bg:#F3F6F7;--card:#fff;--texto:#16242B;--cinza:#5A6A72;--linha:#E1E7EA;--suave:#EAF2F5}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{background:var(--bg)}
-body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--texto);font-size:16px;line-height:1.45;min-height:100vh}
-button,input,select{font:inherit;color:inherit}
-.app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:96px}
-.topo{background:var(--azul);color:#fff;padding:18px 16px 22px;border-radius:0 0 24px 24px}
-.topo .marca{font-size:12px;letter-spacing:2px;font-weight:800;color:var(--coral)}
-.topo h1{font-size:22px;line-height:1.2;margin-top:4px}
-.pad{padding:16px}
-.card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(14,77,100,.07)}
-.card h3{font-size:17px;margin-bottom:8px}
-.mut{color:var(--cinza);font-size:14px}
-.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font-weight:800;font-size:17px;background:var(--coral);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
-.btn:active{transform:scale(.98)}
-.btn.sec{background:var(--suave);color:var(--azul)}
-:root[data-theme="dark"] .btn.sec{color:#CFE7EF}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.sec{color:#CFE7EF}}
-.btn.peq{display:inline-block;width:auto;padding:9px 14px;font-size:14px;border-radius:10px}
-.btn.verde{background:var(--verde)}
-.linha{display:flex;gap:10px;align-items:center}
-.linha>*{flex:1}
-label{display:block;font-size:13px;font-weight:700;color:var(--cinza);margin:10px 0 4px}
-input,select{width:100%;border:1.5px solid var(--linha);background:var(--card);border-radius:12px;padding:12px;font-size:16px}
-input:focus,select:focus{outline:none;border-color:var(--coral)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1.5px solid var(--linha);background:var(--card);border-radius:999px;padding:8px 12px;font-size:14px;cursor:pointer}
-.chip.on{background:var(--azul);border-color:var(--azul);color:#fff}
-.hero{background:linear-gradient(160deg,var(--azul),var(--azul2));color:#fff;border-radius:22px;padding:22px 18px;text-align:center;position:relative;overflow:hidden}
-.hero .rot{font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#FFC6B5;font-weight:800}
-.hero .data{font-size:34px;font-weight:900;line-height:1.1;margin:8px 0 4px}
-.hero .cont{display:flex;justify-content:center;gap:10px;margin-top:14px}
-.hero .cont div{background:rgba(255,255,255,.1);border-radius:12px;padding:8px 10px;min-width:74px}
-.hero .cont b{display:block;font-size:22px}
-.hero .cont span{font-size:11px;color:#CFE3EA;text-transform:uppercase;letter-spacing:1px}
-.turbo{margin-top:16px;background:rgba(255,255,255,.08);border-radius:14px;padding:12px;text-align:left}
-.turbo input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--coral)}
-.ganho{color:#9CF0C6;font-weight:800}
-.met{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.met .op{border:2px solid var(--linha);border-radius:16px;padding:12px;cursor:pointer;background:var(--card)}
-.met .op.on{border-color:var(--coral);box-shadow:0 0 0 3px rgba(255,122,89,.15)}
-.met .op b{display:block;font-size:15px}
-.met .op .v{font-size:20px;font-weight:900;color:var(--azul);margin-top:4px}
-:root[data-theme="dark"] .met .op .v{color:#8FD3EA}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .met .op .v{color:#8FD3EA}}
-.tag{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#FFE3DA;color:#B8442A}
-.tag.v{background:#D7F3E5;color:#14774D}
-.divida{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linha)}
-.divida:last-child{border-bottom:0}
-.ordem{width:30px;height:30px;border-radius:50%;background:var(--suave);display:flex;align-items:center;justify-content:center;font-weight:900;flex:0 0 30px}
-.divida.alvo .ordem{background:var(--coral);color:#fff}
-.divida .info{flex:1;min-width:0}
-.divida .nome{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.barra{height:10px;border-radius:99px;background:var(--suave);overflow:hidden;margin-top:6px}
-.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),var(--amarelo));border-radius:99px;transition:width .6s}
-.barra.verde i{background:linear-gradient(90deg,var(--verde),#62D39C)}
-.mes{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed var(--linha)}
-.mes .n{font-weight:900;color:var(--coral);min-width:64px;font-size:14px}
-.mes ul{list-style:none;font-size:14px}
-.mes li{margin:2px 0}
-.festa{font-weight:800;color:var(--verde)}
-.nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--linha);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
-.nav .in{display:flex;max-width:480px;width:100%}
-.nav button{flex:1;border:0;background:none;padding:6px 0;font-size:11px;color:var(--cinza);cursor:pointer;font-weight:700}
-.nav button .ic{display:block;font-size:22px;line-height:1.2;filter:grayscale(1);opacity:.7}
-.nav button.on{color:var(--coral)}
-.nav button.on .ic{filter:none;opacity:1}
-.aviso{background:#FFF4E0;color:#7A5200;border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px}
-:root[data-theme="dark"] .aviso{background:#3A2E12;color:#F5D58E}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .aviso{background:#3A2E12;color:#F5D58E}}
-.msg{background:var(--suave);border-radius:14px;padding:12px;font-size:14px;white-space:pre-wrap;margin:8px 0}
-.conq{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.conq div{text-align:center;background:var(--suave);border-radius:14px;padding:12px 6px;font-size:12px;font-weight:700}
-.conq div .e{font-size:30px;display:block}
-.conq div.off{opacity:.35;filter:grayscale(1)}
-.passos{display:flex;gap:6px;margin:14px 0 4px}
-.passos i{flex:1;height:5px;border-radius:9px;background:rgba(255,255,255,.25)}
-.passos i.on{background:var(--coral)}
-.grande{font-size:28px;font-weight:900}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--texto);font-size:17px;line-height:1.5;min-height:100vh}
+button,input{font:inherit;color:inherit}
+a{color:var(--pet)}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding-bottom:40px}
+.barra-top{display:flex;align-items:center;gap:10px;padding:14px 18px;background:var(--pet);color:#fff}
+.logo{display:flex;align-items:center;gap:8px;font-weight:900;letter-spacing:.3px;font-size:16px}
+.logo i{width:30px;height:30px;border-radius:9px;background:var(--verde);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px}
+.logo small{display:block;font-weight:600;font-size:11px;opacity:.75;letter-spacing:1.5px;text-transform:uppercase}
+.voltar{margin-left:auto;background:rgba(255,255,255,.14);border:0;border-radius:10px;padding:7px 12px;color:#fff;font-size:14px;font-weight:700;cursor:pointer}
+.cab{background:var(--pet);color:#fff;padding:6px 20px 26px;border-radius:0 0 26px 26px}
+.cab h1{font-size:27px;line-height:1.2;font-weight:900}
+.cab p{color:#CFE3EA;margin-top:8px;font-size:16px}
+.prog{display:flex;gap:6px;margin:4px 0 14px}
+.prog i{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.22)}
+.prog i.on{background:var(--verde)}
+.pad{padding:18px}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 2px 12px rgba(14,77,100,.07)}
+.card h3{font-size:18px;margin-bottom:6px}
+.mut{color:var(--cinza);font-size:15px}
+.peq{font-size:13px}
 .centro{text-align:center}
 .mt{margin-top:12px}
-.ok{color:var(--verde);font-weight:800}
-.ruim{color:var(--coral2);font-weight:800}
-.x{border:0;background:none;color:var(--cinza);font-size:22px;cursor:pointer;padding:4px 8px}
-.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--texto);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;opacity:0;transition:opacity .3s;z-index:50;pointer-events:none;max-width:90vw;text-align:center}
+.btn{display:block;width:100%;border:0;border-radius:15px;padding:17px;font-weight:800;font-size:18px;background:var(--verde);color:#fff;cursor:pointer;text-align:center;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--suave);color:var(--pet)}
+.btn.zap{background:#25D366}
+.btn.cor{background:var(--coral)}
+label{display:block;font-size:15px;font-weight:800;margin:14px 0 6px}
+input{width:100%;border:2px solid var(--linha);background:#fff;border-radius:14px;padding:15px;font-size:20px;font-weight:700}
+input:focus{outline:none;border-color:var(--verde)}
+.dica{font-size:13px;color:var(--cinza);margin-top:5px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--linha);background:#fff;border-radius:999px;padding:9px 13px;font-size:15px;cursor:pointer;font-weight:600}
+.chip.on{background:var(--pet);border-color:var(--pet);color:#fff}
+.hero{background:linear-gradient(160deg,var(--pet),var(--pet2));color:#fff;border-radius:22px;padding:22px 18px;text-align:center}
+.hero .rot{font-size:13px;letter-spacing:1.4px;text-transform:uppercase;color:#9CE6C3;font-weight:800}
+.hero .grande{font-size:34px;font-weight:900;line-height:1.1;margin:8px 0}
+.hero .cont{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.hero .cont div{background:rgba(255,255,255,.1);border-radius:12px;padding:8px 12px;min-width:84px}
+.hero .cont b{display:block;font-size:21px}
+.hero .cont span{font-size:11px;color:#CFE3EA;text-transform:uppercase;letter-spacing:1px}
+.selo-sim{display:inline-block;background:rgba(255,255,255,.14);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;margin-top:10px}
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.comp div{border:2px solid var(--linha);border-radius:14px;padding:12px;background:#fff}
+.comp div.bom{border-color:var(--verde);background:var(--verdeclaro)}
+.comp b{display:block;font-size:19px}
+.comp span{font-size:13px;color:var(--cinza)}
+.veredito{border-radius:16px;padding:16px;margin-top:12px;font-weight:700}
+.veredito.v{background:var(--verdeclaro);color:#0F6B45}
+.veredito.a{background:var(--amareloclaro);color:#7A5410}
+.veredito.r{background:var(--vermelhoclaro);color:#8E2A21}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linha)}
+.item:last-child{border-bottom:0}
+.item .ic{width:40px;height:40px;border-radius:12px;background:var(--suave);display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 40px}
+.item .tx{flex:1;min-width:0}
+.item .tx b{display:block}
+.x{border:0;background:none;font-size:22px;color:var(--cinza);cursor:pointer;padding:4px 8px}
+.ferr{display:flex;gap:14px;align-items:center;cursor:pointer;width:100%;border:0;text-align:left;background:#fff}
+.ferr .ic{width:48px;height:48px;border-radius:14px;background:var(--verdeclaro);display:flex;align-items:center;justify-content:center;font-size:24px;flex:0 0 48px}
+.ferr .seta{margin-left:auto;font-size:22px;color:var(--cinza)}
+.kit{border:2px dashed #C9D6DC;background:#FAFCFD}
+.kit .ic{background:#EEF2F4}
+.cad{display:inline-block;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:#FFE7DE;color:#A8442A;margin-left:6px;vertical-align:middle}
+.check{padding-left:0;list-style:none}
+.check li{padding:8px 0 8px 30px;position:relative;border-bottom:1px solid var(--linha)}
+.check li:last-child{border-bottom:0}
+.check li:before{content:"✓";position:absolute;left:4px;top:8px;color:var(--verde);font-weight:900}
+.check.alerta li:before{content:"!";color:var(--vermelho)}
+.selo{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--cinza);margin-top:14px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--texto);color:#fff;padding:11px 16px;border-radius:12px;font-size:15px;font-weight:700;opacity:0;transition:opacity .3s;z-index:50;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
-canvas{max-width:100%;border-radius:14px;display:block;margin:10px auto}
-.confete{position:fixed;inset:0;pointer-events:none;z-index:60}
+.fundo{position:fixed;inset:0;background:rgba(10,30,38,.55);display:flex;align-items:flex-end;justify-content:center;z-index:40}
+.folha{background:#fff;border-radius:22px 22px 0 0;padding:22px 20px 28px;max-width:480px;width:100%}
 .esconde{display:none!important}
-.selo{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--cinza);margin-top:10px}
 </style>
 <script data-goatcounter="https://granaemordem.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="app" id="app"></div>
-<nav class="nav esconde" id="nav"><div class="in">
- <button data-t="inicio"><span class="ic">🏁</span>Liberdade</button>
- <button data-t="plano"><span class="ic">🗓️</span>Plano</button>
- <button data-t="negociar"><span class="ic">🤝</span>Negociar</button>
- <button data-t="progresso"><span class="ic">🏆</span>Progresso</button>
- <button data-t="mais"><span class="ic">⚙️</span>Mais</button>
-</div></nav>
 <div class="toast" id="toast"></div>
-<canvas class="confete esconde" id="confete"></canvas>
+<div class="fundo esconde" id="fundo"><div class="folha" id="folha"></div></div>
 <script>
-var PAGO=false,OFERTA='../oferta/',TRAVADAS=['plano','negociar','progresso'];
-/* ===== Eventos GoatCounter: fila até o script carregar (ele é async) ===== */
-var CANAL='https://whatsapp.com/channel/0029VbAC9Ab3GJP1JIzKrv3L',FILA=[],EVV={},ESPERA=0;
+var OFERTA='../oferta/',CANAL='https://whatsapp.com/channel/0029VbAC9Ab3GJP1JIzKrv3L',CH='gemo_v2';
+/* ===== Eventos GoatCounter: fila até o script (async) carregar ===== */
+var FILA=[],EVV={},ESPERA=0;
 function ev(n,uma){if(uma&&EVV[n])return;EVV[n]=1;FILA.push(n);envia()}
 function envia(){if(window.goatcounter&&goatcounter.count){while(FILA.length){var n=FILA.shift();try{goatcounter.count({path:n,title:n,event:true})}catch(e){}}return}
  if(!envia._t)envia._t=setInterval(function(){ESPERA++;if((window.goatcounter&&goatcounter.count)||ESPERA>50){clearInterval(envia._t);envia._t=0;if(ESPERA<=50)envia()}},300)}
-/* ===== Teste rápido: 2 campos ===== */
-var R={total:'',mes:'',jur:0.06,res:null};
-var JUROS=[{j:0.03,n:'3%',d:'consignado, financiamento'},{j:0.06,n:'6%',d:'mistura (sugerido)'},{j:0.10,n:'10%',d:'muito cartão ou cheque'}];
-function ir(t){aba=(!PAGO&&TRAVADAS.indexOf(t)>-1)?'bloq_'+t:t;render()}
-/* ===== Motor (mesmo do Motor.gs, com teto legal do rotativo) ===== */
-var TIPOS=[
- {k:'rotativo',n:'Rotativo do cartão',j:0.14,ic:'💳',teto:true},
- {k:'parcfatura',n:'Parcelamento da fatura',j:0.09,ic:'🧾',teto:true},
- {k:'cheque',n:'Cheque especial',j:0.08,ic:'🏦'},
- {k:'emprestimo',n:'Empréstimo pessoal',j:0.06,ic:'💸'},
- {k:'consignado',n:'Consignado',j:0.018,ic:'📄'},
- {k:'crediario',n:'Crediário / loja',j:0.07,ic:'🛍️'},
- {k:'financiamento',n:'Financiamento',j:0.02,ic:'🚗'},
- {k:'conta',n:'Conta atrasada',j:0.03,ic:'💡'},
- {k:'acordo',n:'Acordo já fechado',j:0,ic:'✅'},
- {k:'outro',n:'Outra',j:0.05,ic:'📌'}];
-function tipo(k){for(var i=0;i<TIPOS.length;i++)if(TIPOS[i].k===k)return TIPOS[i];return TIPOS[TIPOS.length-1];}
-function ordenar(d,met){d=d.slice();if(met==='avalanche')d.sort(function(a,b){return(b.juros-a.juros)||(a.saldo-b.saldo)});else d.sort(function(a,b){return(a.saldo-b.saldo)||(b.juros-a.juros)});return d;}
-function simular(dividas,orc,met){
- var at=ordenar(dividas.filter(function(x){return x.saldo>0.005}),met).map(function(x){return{id:x.id,nome:x.nome,tipo:x.tipo,saldo:+x.saldo,juros:+x.juros||0,minimo:+x.minimo||0,teto:tipo(x.tipo).teto?(+x.saldo):Infinity,jp:0,pago:0,mq:null}});
- var r={ok:true,avisos:[],meses:0,juros:0,total:0,serie:[],dividas:at,plano:[]};
- var somaMin=at.reduce(function(s,x){return s+Math.min(x.minimo,x.saldo)},0);r.somaMin=somaMin;
- if(orc+0.005<somaMin){r.ok=false;r.avisos.push('O valor por mês não cobre a soma das parcelas mínimas ('+brl(somaMin)+').');}
+/* ===== Utilidades ===== */
+function num(s){s=String(s||'').replace(/[^\d,.-]/g,'');if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)||0}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function brl(v){return'R$ '+Math.round(v).toLocaleString('pt-BR')}
+function pct(j){return(+(j*100).toFixed(2)).toLocaleString('pt-BR')+'%'}
+var MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function nomeMes(n){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);var s=MES[d.getMonth()]+' de '+d.getFullYear();return s.charAt(0).toUpperCase()+s.slice(1)}
+function tempo(m){var a=Math.floor(m/12),r=m%12;return(a?a+(a===1?' ano':' anos'):'')+(a&&r?' e ':'')+(r?r+(r===1?' mês':' meses'):'')||'menos de 1 mês'}
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2400)}
+/* ===== Tipos de dívida (juros médio sugerido, só para começar) ===== */
+var TIPOS=[{k:'cartao',n:'Cartão de crédito',ic:'💳',j:.12},{k:'cheque',n:'Cheque especial',ic:'🏦',j:.08},{k:'emprestimo',n:'Empréstimo pessoal',ic:'💸',j:.05},{k:'consignado',n:'Consignado',ic:'📄',j:.018},{k:'loja',n:'Crediário / cartão de loja',ic:'🛍️',j:.07},{k:'conta',n:'Conta atrasada (luz, água, internet)',ic:'💡',j:.03},{k:'outra',n:'Outra',ic:'📌',j:.05}];
+function tipo(k){for(var i=0;i<TIPOS.length;i++)if(TIPOS[i].k===k)return TIPOS[i];return TIPOS[TIPOS.length-1]}
+function minEst(d){return Math.min(d.saldo,Math.max(30,d.saldo*(d.juros+0.03)))}
+/* ===== Motor: avalanche (maior juros primeiro) ===== */
+function simular(dv,orc){
+ var at=dv.filter(function(x){return x.saldo>0.005}).map(function(x){return{nome:x.nome,saldo:+x.saldo,juros:+x.juros,minimo:+x.minimo||0,pago:0,mq:null}});
+ at.sort(function(a,b){return(b.juros-a.juros)||(a.saldo-b.saldo)});
+ var r={ok:true,meses:0,juros:0,total:0,ordem:at};
  for(var m=0;m<600;m++){
   var ab=at.filter(function(x){return x.saldo>0.005});if(!ab.length)break;
-  ab.forEach(function(x){var j=x.saldo*x.juros;if(x.jp+j>x.teto)j=Math.max(0,x.teto-x.jp);x.saldo+=j;x.jp+=j;r.juros+=j;});
-  var cx=orc,pg={};
-  ab.forEach(function(x){var p=Math.min(x.minimo,x.saldo,cx);x.saldo-=p;x.pago+=p;cx-=p;pg[x.id]=(pg[x.id]||0)+p;});
-  for(var i=0;i<at.length&&cx>0.005;i++){var y=at[i];if(y.saldo<=0.005)continue;var q=Math.min(cx,y.saldo);y.saldo-=q;y.pago+=q;cx-=q;pg[y.id]=(pg[y.id]||0)+q;}
-  var tot=0,quit=[];at.forEach(function(x){if(x.saldo<=0.005&&x.mq===null){x.saldo=0;x.mq=m+1;quit.push(x.nome)}tot+=x.saldo});
-  r.serie.push(tot);r.plano.push({pg:pg,quit:quit,resta:tot});r.meses=m+1;}
+  ab.forEach(function(x){var j=x.saldo*x.juros;x.saldo+=j;r.juros+=j});
+  var cx=orc;
+  ab.forEach(function(x){var p=Math.min(x.minimo,x.saldo,cx);x.saldo-=p;x.pago+=p;cx-=p});
+  for(var i=0;i<at.length&&cx>0.005;i++){var y=at[i];if(y.saldo<=0.005)continue;var q=Math.min(cx,y.saldo);y.saldo-=q;y.pago+=q;cx-=q}
+  at.forEach(function(x){if(x.saldo<=0.005&&x.mq===null){x.saldo=0;x.mq=m+1}});
+  r.meses=m+1;}
  r.total=at.reduce(function(s,x){return s+x.pago},0);
- if(at.some(function(x){return x.saldo>0.005})){r.ok=false;r.avisos.push('Com esse valor as dívidas não terminam. Aumente o valor por mês ou negocie as de juros mais altos.');}
- return r;}
-function primeira(r){var v=r.dividas.map(function(x){return x.mq}).filter(Boolean);return v.length?Math.min.apply(null,v):null;}
-
-/* ===== Estado (fica só neste aparelho) ===== */
-var CH='sdv_nova',S;
-function novo(){return{dividas:[],orc:0,turbo:0,met:'neve',pagos:[],conq:{},negociou:false,criado:Date.now()}}
-function carregar(){try{S=JSON.parse(localStorage.getItem(CH))||novo()}catch(e){S=novo()}}
+ if(at.some(function(x){return x.saldo>0.005}))r.ok=false;
+ return r}
+/* ===== Estado (só neste aparelho, chave própria do teste) ===== */
+function novo(){return{dividas:[],orc:'',acordos:0}}
+var S;try{S=JSON.parse(localStorage.getItem(CH))||novo()}catch(e){S=novo()}
 function salvar(){try{localStorage.setItem(CH,JSON.stringify(S))}catch(e){}}
-carregar();
-var aba=S.dividas.length&&S.orc?'inicio':'boas',passo=1,ed=null;
-
-/* ===== Utilidades ===== */
-function brl(v){return'R$ '+(Math.round(v*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
-function brl0(v){return'R$ '+Math.round(v).toLocaleString('pt-BR')}
-function num(s){s=String(s||'').replace(/[^\d,.-]/g,'');if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)||0}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-var MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-function maisMeses(n){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return d}
-function nomeMes(n){var d=maisMeses(n);return MES[d.getMonth()]+' de '+d.getFullYear()}
-function curtoMes(n){var d=maisMeses(n);return MES[d.getMonth()].slice(0,3)+'/'+String(d.getFullYear()).slice(2)}
-function toast(t){var e=document.getElementById('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},2200)}
-function ativas(){return S.dividas.filter(function(d){return d.saldo>0.005})}
-function sim(extra,met){return simular(S.dividas,S.orc+(extra||0),met||S.met)}
-function progresso(){var ini=S.dividas.reduce(function(s,d){return s+d.inicial},0),at=S.dividas.reduce(function(s,d){return s+d.saldo},0);return ini?Math.max(0,1-at/ini):0}
-
-/* ===== Conquistas ===== */
-var CONQ=[
- {k:'diag',e:'🧭',n:'Encarou os números'},
- {k:'plano',e:'🗺️',n:'Escolheu o método'},
- {k:'pag1',e:'💪',n:'Primeiro pagamento'},
- {k:'neg',e:'🤝',n:'Simulou um acordo'},
- {k:'lem',e:'⏰',n:'Lembretes na agenda'},
- {k:'p10',e:'🔟',n:'10% quitado'},
- {k:'quit1',e:'🎯',n:'Primeira dívida zerada'},
- {k:'p50',e:'⚡',n:'Metade do caminho'},
- {k:'livre',e:'🕊️',n:'Fora do vermelho!'}];
-function ganhar(k){if(S.conq[k])return;S.conq[k]=Date.now();salvar();var c=CONQ.filter(function(x){return x.k===k})[0];toast('Conquista: '+c.e+' '+c.n);if(k!=='diag')confete();}
-function checar(){var p=progresso();if(S.pagos.length)ganhar('pag1');if(p>=.1)ganhar('p10');if(p>=.5)ganhar('p50');if(S.dividas.some(function(d){return d.inicial>0&&d.saldo<=0.005}))ganhar('quit1');if(S.dividas.length&&!ativas().length)ganhar('livre');}
-
+var tela='inicio',F={tipo:'cartao',saldo:'',juros:''},AC={saldo:'',juros:'',mes:'',modo:'parc',vista:'',n:'',p:'',res:null},hist=[];
 /* ===== Telas ===== */
-function render(){
- var a=document.getElementById('app'),nav=document.getElementById('nav');
- nav.classList.toggle('esconde',aba==='boas'||aba==='diag'||aba==='rapido'||aba==='rapres');
- [].forEach.call(nav.querySelectorAll('button'),function(b){b.classList.toggle('on',b.dataset.t===aba||'bloq_'+b.dataset.t===aba)});
- var tt=({boas:tBoas,rapido:tRapido,rapres:tRapRes,diag:tDiag,inicio:tInicio,plano:tPlano,negociar:tNeg,progresso:tProg,mais:tMais})[aba];a.innerHTML=tt?tt():tBloq(aba.slice(5));
- window.scrollTo(0,0);ligar();}
-function topo(t,sub){return'<div class="topo"><div class="marca">SAI DO VERMELHO</div><h1>'+t+'</h1>'+(sub?'<p style="color:#CFE3EA;font-size:14px;margin-top:4px">'+sub+'</p>':'')+'</div>'}
-
-function tBoas(){ev('tela_vista',true);return'<div class="topo" style="padding:26px 18px 28px"><div class="marca">GRANA EM ORDEM · SAI DO VERMELHO</div><h1 style="font-size:29px;margin-top:10px">Descubra o mês exato em que você sai do vermelho.</h1><p style="color:#CFE3EA;margin-top:10px">Bola de neve ou avalanche? Coloque 2 números e veja a sua <b style="color:#FFC6B5">Data da Liberdade</b> na hora. Grátis.</p></div>'+
- '<div class="pad"><button class="btn" data-a="rapido" style="font-size:18px;padding:17px">Ver minha Data em 30 segundos</button>'+
- '<p class="mut centro" style="margin-top:6px">Só 2 perguntas: quanto você deve e quanto cabe no mês.</p>'+
+function topo(volta){return'<div class="barra-top"><div class="logo"><i>G</i><div>Grana em Ordem<small>Sai do Vermelho</small></div></div>'+(volta?'<button class="voltar" data-a="voltar">← Voltar</button>':'')+'</div>'}
+function cab(t,sub,p){return'<div class="cab">'+(p?'<div class="prog">'+[1,2].map(function(i){return'<i class="'+(i<=p?'on':'')+'"></i>'}).join('')+'</div>':'')+'<h1>'+t+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>'}
+function tInicio(){ev('tela_vista',true);
+ return topo()+cab('Organize suas dívidas com um plano simples.','Simule quando elas podem acabar e se uma proposta de acordo cabe no seu bolso. Grátis, sem CPF e sem cadastro.')+
+ '<div class="pad"><button class="btn" data-a="comecar">Começar minha simulação</button>'+
+ '<p class="mut centro peq" style="margin-top:6px">1 dívida e 1 valor por mês. Leva menos de 1 minuto.</p>'+
  '<button class="btn sec mt" data-a="exemplo">Ver com um exemplo</button>'+
- '<div class="card mt"><div class="divida"><div class="ordem">✓</div><div class="info"><b>O mês em que você zera tudo</b><div class="mut">E quanto de juros paga no caminho.</div></div></div><div class="divida"><div class="ordem">✓</div><div class="info"><b>Qual dívida pagar primeiro</b><div class="mut">Detalhe as dívidas depois, se quiser a data exata.</div></div></div></div>'+
- '<div class="selo">🔒<span>Sem CPF, sem senha de banco, sem cadastro. Nada sai deste celular.</span></div></div>'}
-
-function tRapido(){
- var jur=JUROS.map(function(x){return'<span class="chip'+(Math.abs(R.jur-x.j)<1e-6?' on':'')+'" data-jr="'+x.j+'"><b>'+x.n+'</b> · '+x.d+'</span>'}).join('');
- return topo('Sua Data em 30 segundos','2 perguntas · grátis · sem cadastro')+'<div class="pad" style="margin-top:-6px"><div class="card">'+
- '<label style="margin-top:0">1. Quanto você deve no total, somando tudo?</label><input id="rTot" inputmode="decimal" placeholder="Ex.: R$ 8.000" value="'+esc(R.total)+'">'+
- '<label>2. Quanto cabe por mês para pagar as dívidas?</label><input id="rMes" inputmode="decimal" placeholder="Ex.: R$ 600" value="'+esc(R.mes)+'">'+
- '<label>Juros médio ao mês (já deixamos o mais comum)</label><div class="chips">'+jur+'</div>'+
- '<button class="btn mt" data-a="verRapido">Ver minha Data da Liberdade 🎉</button></div>'+
- '<button class="btn sec" data-a="inicioBoas">← Voltar</button>'+
- '<div class="selo">🔒<span>Os números ficam só neste celular.</span></div></div>'}
-
-function tRapRes(){
- var r=R.res,t=num(R.total),m=num(R.mes),jm=t*R.jur;
- var anos=Math.floor(r.meses/12),mm=r.meses%12,dias=Math.max(0,Math.round((maisMeses(r.meses)-new Date())/864e5));
- var hero=r.ok?'<div class="hero"><div class="rot">Você sai do vermelho em</div><div class="data">'+cap(nomeMes(r.meses))+'</div><div class="cont"><div><b>'+anos+'</b><span>'+(anos===1?'ano':'anos')+'</span></div><div><b>'+mm+'</b><span>'+(mm===1?'mês':'meses')+'</span></div><div><b>'+dias.toLocaleString('pt-BR')+'</b><span>dias ao todo</span></div></div>'+
-  '<p style="margin-top:12px;font-size:14px;color:#FFC6B5">Juros no caminho: <b>'+brl0(r.juros)+'</b> · total pago: '+brl0(r.total)+'</p></div>'
-  :'<div class="hero"><div class="rot">Com '+brl0(m)+' por mês</div><div class="data" style="font-size:26px">a dívida não termina</div><p style="margin-top:8px;font-size:14px;color:#FFC6B5">Os juros do mês (cerca de '+brl0(jm)+') comem a parcela. É aqui que negociar faz diferença.</p></div>';
- return topo('Sua Data da Liberdade',brl0(t)+' no total · '+brl0(m)+' por mês')+'<div class="pad" style="margin-top:-6px">'+hero+
- '<p class="mut mt">Estimativa com juros médio de '+Math.round(R.jur*100)+'% ao mês. Colocando cada dívida (cartão, cheque, empréstimo), a data fica exata e você vê qual pagar primeiro.</p>'+
- '<button class="btn mt" data-a="detalhar">Detalhar minhas dívidas (2 min)</button>'+
- '<div class="card mt" style="border:2px solid var(--coral)"><h3>🔓 Quer o caminho completo?</h3><p class="mut">Plano mês a mês, simulador de acordo com mensagens prontas para o banco, lembretes na agenda e acompanhamento. Pagamento único, 7 dias de garantia.</p><a class="btn mt" data-ev="clique_oferta" href="'+OFERTA+'">Ver o plano completo · R$ 27</a></div>'+
- '<a class="btn" style="background:#25D366" data-ev="clique_canal" target="_blank" rel="noopener" href="'+CANAL+'">Receber 1 passo por dia no WhatsApp</a>'+
- '<p class="mut centro" style="margin-top:6px">Canal da Grana em Ordem: ninguém vê o seu número.</p>'+
- '<button class="btn sec mt" data-a="rapido">← Mudar os números</button></div>'}
-
-function tDiag(){
- var pz='<div class="passos"><i class="on"></i><i class="'+(passo>1?'on':'')+'"></i></div>';
- if(passo===1){
-  var lista=S.dividas.map(function(d){var t=tipo(d.tipo);return'<div class="divida"><div class="ordem">'+t.ic+'</div><div class="info"><div class="nome">'+esc(d.nome)+'</div><div class="mut">'+brl(d.saldo)+' · mínimo '+brl(d.minimo)+' · '+(d.juros*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'% a.m.</div></div><button class="x" data-ed="'+d.id+'">✎</button><button class="x" data-del="'+d.id+'">×</button></div>'}).join('');
-  var f=ed||{tipo:'rotativo',nome:'',saldo:'',minimo:'',juros:'',dia:''};
-  return topo('Quais são as suas dívidas?','Passo 1 de 2 · coloque uma por vez')+'<div class="pad" style="margin-top:-6px">'+pz+
-  (S.dividas.length?'<div class="card"><h3>Suas dívidas ('+S.dividas.length+')</h3>'+lista+'</div>':'')+
-  '<div class="card"><h3>'+(ed&&ed.id?'Editar dívida':'Nova dívida')+'</h3><label>Tipo</label><div class="chips">'+TIPOS.map(function(t){return'<span class="chip'+(f.tipo===t.k?' on':'')+'" data-tipo="'+t.k+'">'+t.ic+' '+t.n+'</span>'}).join('')+'</div>'+
-  '<label>Nome (para você reconhecer)</label><input id="fNome" placeholder="Ex.: Cartão de crédito" value="'+esc(f.nome)+'">'+
-  '<div class="linha"><div><label>Quanto deve hoje</label><input id="fSaldo" inputmode="decimal" placeholder="R$ 0,00" value="'+(f.saldo!==''?String(f.saldo).replace('.',','):'')+'"></div><div><label>Parcela mínima</label><input id="fMin" inputmode="decimal" placeholder="R$ 0,00" value="'+(f.minimo!==''?String(f.minimo).replace('.',','):'')+'"></div></div>'+
-  '<div class="linha"><div><label>Juros ao mês (%)</label><input id="fJur" inputmode="decimal" value="'+(f.juros!==''?String(+(f.juros*100).toFixed(2)).replace('.',','):String(+(tipo(f.tipo).j*100).toFixed(2)).replace('.',','))+'"></div><div><label>Dia do vencimento</label><input id="fDia" inputmode="numeric" placeholder="Ex.: 10" value="'+(f.dia||'')+'"></div></div>'+
-  '<p class="mut mt">Não sabe os juros? Deixamos a média do mercado para esse tipo. Se tiver o contrato ou a fatura, confira lá.</p>'+
-  '<button class="btn mt" data-a="addDiv">'+(ed&&ed.id?'Salvar alteração':'+ Adicionar dívida')+'</button></div>'+
-  (S.dividas.length?'<button class="btn verde" data-a="passo2">Pronto, próximo passo →</button>':'')+(S.dividas.length&&S.orc?'<button class="btn sec mt" data-a="voltarRes">← Voltar para a minha data</button>':'')+'</div>';}
- var smin=S.dividas.reduce(function(s,d){return s+d.minimo},0),sug=Math.max(S.orc||0,Math.ceil(smin*1.15/10)*10);
- return topo('Quanto cabe no seu mês para as dívidas?','Passo 2 de 2')+'<div class="pad" style="margin-top:-6px">'+pz+
- '<div class="card"><p>Só as parcelas mínimas somam <b>'+brl(smin)+'</b> por mês.</p><label>Quanto você consegue pagar por mês, no total?</label><input id="fOrc" inputmode="decimal" value="'+String(sug).replace('.',',')+'">'+
- '<p class="mut mt">Seja realista: é melhor um valor que você consegue manter todo mês do que um que estoura em março.</p></div>'+
- '<button class="btn" data-a="calcular">Ver minha Data da Liberdade 🎉</button><button class="btn sec mt" data-a="passo1">← Voltar</button></div>';}
-
-function tInicio(){
- if(!ativas().length&&S.dividas.length)return topo('Você saiu do vermelho!')+'<div class="pad"><div class="hero"><div class="data">🕊️ Livre!</div><p>Todas as dívidas que você cadastrou estão zeradas.</p></div><button class="btn mt" data-t2="progresso">Ver minhas conquistas</button></div>';
- var r=sim(S.turbo),r0=sim(0),dias=Math.max(0,Math.round((maisMeses(r.meses)-new Date())/864e5));
- var neve=sim(S.turbo,'neve'),ava=sim(S.turbo,'avalanche'),eco=neve.juros-ava.juros;
- var ganho=r0.meses-r.meses,ecoT=r0.juros-r.juros,mi=soMinimo();
- var alvo=r.dividas.filter(function(x){return x.saldo>=0})[0];
- var anos=Math.floor(r.meses/12),mm=r.meses%12;
- return topo('Sua Data da Liberdade',S.dividas.length+(S.dividas.length===1?' dívida':' dívidas')+' · '+brl(S.dividas.reduce(function(s,d){return s+d.saldo},0))+' no total')+'<div class="pad" style="margin-top:-6px">'+
- '<button class="btn sec" data-a="editar" style="margin-bottom:12px">✎ Adicionar ou mudar dívidas</button>'+
- (r.avisos.length?'<div class="aviso">⚠️ '+r.avisos.join('<br>⚠️ ')+'</div>':'')+
- '<div class="hero"><div class="rot">Você sai do vermelho em</div><div class="data">'+(r.ok?cap(nomeMes(r.meses)):'—')+'</div>'+
- (r.ok?'<div class="cont"><div><b>'+anos+'</b><span>'+(anos===1?'ano':'anos')+'</span></div><div><b>'+mm+'</b><span>'+(mm===1?'mês':'meses')+'</span></div><div><b>'+dias.toLocaleString('pt-BR')+'</b><span>dias ao todo</span></div></div>'+(mi.meses>r.meses?'<p style="margin-top:12px;font-size:14px;color:#FFC6B5">Pagando só o mínimo: '+(mi.ok?tempo(mi.meses):'nunca termina')+' e '+brl0(mi.juros)+' de juros. '+(mi.juros-r.juros>=1?'Com o plano: '+brl0(r.juros)+'.':'Com o plano você sai '+tempo(mi.meses-r.meses)+' antes.')+'</p>':''):'')+
- '<div class="turbo"><b>🚀 Modo turbo:</b> e se sobrar um pouco a mais por mês?<input type="range" id="turbo" min="0" max="'+Math.max(500,Math.ceil(S.orc/100)*100)+'" step="25" value="'+S.turbo+'"><div style="display:flex;justify-content:space-between;font-size:14px"><span>+ <b id="tv">'+brl0(S.turbo)+'</b>/mês</span><span class="ganho" id="tg">'+(S.turbo&&ganho>0?ganho+' meses antes · '+brl0(ecoT)+' a menos de juros':'arraste para ver')+'</span></div></div></div>'+
- '<div class="card mt"><h3>Qual caminho você prefere?</h3><div class="met"><div class="op'+(S.met==='neve'?' on':'')+'" data-met="neve"><b>⛄ Bola de neve</b><span class="mut">Menor dívida primeiro</span><div class="v">1ª vitória: '+(primeira(neve)?'mês '+primeira(neve):'—')+'</div><span class="mut">Juros: '+brl0(neve.juros)+'</span></div><div class="op'+(S.met==='avalanche'?' on':'')+'" data-met="avalanche"><b>🏔️ Avalanche</b><span class="mut">Juros mais alto primeiro</span><div class="v">'+(eco>1?'Economiza '+brl0(eco):(eco<-1?'Custa '+brl0(-eco)+' a mais':'Mesmo custo'))+'</div><span class="mut">Juros: '+brl0(ava.juros)+'</span></div></div>'+
- '<p class="mut mt">'+(eco<-1?'Nas suas dívidas, a bola de neve sai mais barata. Por lei, os juros do rotativo e do parcelamento da fatura não podem passar do valor da dívida, então atacar primeiro a taxa mais alta não compensa aqui.':eco>1?'A avalanche paga menos juros. A bola de neve dá a primeira vitória mais cedo, o que ajuda a não desistir. As duas funcionam: escolha a que você vai seguir.':'Nas suas dívidas, os dois caminhos custam quase o mesmo. Vá de bola de neve para comemorar vitórias mais cedo.')+'</p></div>'+
- (alvo?'<div class="card"><h3>🎯 Seu foco agora</h3><div class="divida alvo"><div class="ordem">1</div><div class="info"><div class="nome">'+esc(alvo.nome)+'</div><div class="mut">Pague o mínimo em todas e jogue o resto aqui. Ela zera em <b>'+cap(nomeMes(alvo.mq||r.meses))+'</b>.</div></div></div><button class="btn sec mt" data-t2="plano">Ver o plano mês a mês</button></div>':'')+
- '<button class="btn sec mt" data-a="share">📲 Compartilhar minha Data da Liberdade</button>'+(PAGO?'':'<div class="card mt" style="border:2px solid var(--coral)"><h3>🔓 Desbloqueie o caminho completo</h3><p class="mut">Plano mês a mês, simulador de acordo com mensagens prontas, lembretes na agenda e acompanhamento com conquistas.</p><a class="btn mt" data-ev="clique_oferta" href="'+OFERTA+'">Ver o plano completo · R$ 27</a></div>')+'<a class="btn mt" style="background:#25D366" data-ev="clique_canal" target="_blank" rel="noopener" href="'+CANAL+'">Receber 1 passo por dia no WhatsApp</a>'+'<div class="card mt"><h3>Dá para chegar antes</h3><p class="mut">Negociar a dívida de juros mais altos costuma ser o atalho mais forte. Simule um acordo e receba a mensagem pronta para mandar ao banco.</p><button class="btn mt" data-t2="negociar">Simular um acordo</button></div></div>';}
-function tempo(m){var a=Math.floor(m/12),b=m%12;return(a?a+(a>1?' anos':' ano'):'')+(a&&b?' e ':'')+(b?b+(b>1?' meses':' mês'):'')}
-function soMinimo(){var r={meses:0,juros:0,ok:true};S.dividas.forEach(function(d){if(d.saldo<=0)return;var x=simular([d],d.minimo,'neve');r.juros+=x.juros;r.meses=Math.max(r.meses,x.meses);if(!x.ok)r.ok=false});return r}
-var BLOQ={plano:['🗓️','Seu plano mês a mês','Quanto pagar em cada dívida, todo mês, até a sua Data da Liberdade. Com a ordem de ataque e a comemoração de cada dívida zerada.'],
- negociar:['🤝','Simulador de acordo','Recebeu uma proposta do banco? Descubra na hora se vale a pena, quanto economiza e quantos meses ganha. Com mensagens prontas para mandar pelo WhatsApp.'],
- progresso:['🏆','Seu progresso e conquistas','Registre cada pagamento, veja a barra andar e desbloqueie conquistas até ficar fora do vermelho.']};
-function tBloq(t){var b=BLOQ[t]||BLOQ.plano;return topo(b[1],'Parte do plano completo')+'<div class="pad" style="margin-top:-6px"><div class="card centro"><div style="font-size:56px">'+b[0]+'🔒</div><p class="mt">'+b[2]+'</p></div>'+
- '<div class="card"><h3>No plano completo você recebe</h3><div class="divida"><div class="ordem">✓</div><div class="info">Plano mês a mês com a ordem de ataque</div></div><div class="divida"><div class="ordem">✓</div><div class="info">Simulador de acordo + mensagens prontas</div></div><div class="divida"><div class="ordem">✓</div><div class="info">Lembretes de vencimento na agenda</div></div><div class="divida"><div class="ordem">✓</div><div class="info">Progresso, conquistas e card para compartilhar</div></div><div class="divida"><div class="ordem">✓</div><div class="info">Seus dados continuam aqui: nada para digitar de novo</div></div></div>'+
- '<a class="btn" href="'+OFERTA+'">Quero o plano completo · R$ 27</a><p class="mut centro mt">Pagamento único pela Kiwify · 7 dias de garantia</p></div>'}
-function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
-
+ (S.dividas.length?'<button class="btn sec mt" data-a="verPlano">Continuar meu plano ('+S.dividas.length+(S.dividas.length===1?' dívida':' dívidas')+')</button>':'')+
+ '<h3 style="margin:24px 0 10px">Ferramentas grátis</h3>'+
+ ferr('📅','Quando minhas dívidas podem acabar','Data estimada e comparação com pagar só o mínimo.','comecar')+
+ ferr('🤝','Vale a pena aceitar este acordo?','Compare a proposta do credor com seguir pagando.','acordo')+
+ ferr('🔎','Descobrir todas as minhas dívidas','Onde consultar de graça e como evitar golpes.','descobrir')+
+ '<h3 style="margin:24px 0 10px">No Kit de Negociação <span class="cad">🔒 pago</span></h3>'+kits()+
+ '<div class="selo">🔒<span>Nada sai deste celular: os números ficam salvos só aqui. Os resultados são simulações com os números que você colocar.</span></div></div>'}
+function ferr(ic,t,s,a,kit){return'<button class="card ferr'+(kit?' kit':'')+'" data-a="'+a+'"><span class="ic">'+ic+'</span><span><b>'+t+'</b><span class="mut" style="display:block;font-size:14px">'+s+'</span></span><span class="seta">'+(kit?'🔒':'›')+'</span></button>'}
+var KITS=[['💬','Mensagens prontas por tipo de credor','Cartão, cheque especial, empréstimo, consignado, loja e contas, já com os seus números. Copiar ou abrir no WhatsApp.'],['⚖️','Comparar várias propostas','Simulações ilimitadas, lado a lado.'],['📞','Roteiro de ligação','O que dizer e o que pedir por escrito.'],['🗓️','Plano de 21 missões','Um passo por dia para organizar as dívidas.']];
+function kits(){return KITS.map(function(k,i){return ferr(k[0],k[1],k[2],'kit'+i,true)}).join('')}
+function tPasso1(){var t=tipo(F.tipo);
+ return topo(1)+cab('Qual é a dívida que mais aperta?','Passo 1 de 2. Depois você pode adicionar outras.',1)+
+ '<div class="pad"><div class="card"><label style="margin-top:0">Tipo da dívida</label><div class="chips">'+TIPOS.map(function(x){return'<span class="chip'+(x.k===F.tipo?' on':'')+'" data-tipo="'+x.k+'">'+x.ic+' '+x.n+'</span>'}).join('')+'</div>'+
+ '<label>Quanto você deve nela hoje?</label><input id="iSaldo" inputmode="decimal" placeholder="Ex.: 3.200" value="'+esc(F.saldo)+'">'+
+ '<label>Juros ao mês (%)</label><input id="iJur" inputmode="decimal" value="'+esc(F.juros!==''?F.juros:String(+(t.j*100).toFixed(2)).replace('.',','))+'">'+
+ '<p class="dica">Já deixamos uma média para '+t.n.toLowerCase()+'. Se souber o juros do seu contrato ou fatura, troque.</p>'+
+ '<button class="btn mt" data-a="passo2">Continuar</button></div></div>'}
+function tPasso2(){
+ return topo(1)+cab('Quanto cabe por mês para pagar dívidas?','Passo 2 de 2. Um valor que você consegue manter.',2)+
+ '<div class="pad"><div class="card"><label style="margin-top:0">Valor por mês</label><input id="iOrc" inputmode="decimal" placeholder="Ex.: 500" value="'+esc(S.orc)+'">'+
+ '<p class="dica">Se tiver mais de uma dívida, coloque o total que dá para separar todo mês.</p>'+
+ '<button class="btn mt" data-a="calcular">Ver minha simulação</button></div></div>'}
 function tPlano(){
- var r=sim(S.turbo),h='';
- var nomes={};S.dividas.forEach(function(d){nomes[d.id]=d.nome});
- r.plano.slice(0,Math.min(r.plano.length,120)).forEach(function(p,i){
-  var it=Object.keys(p.pg).filter(function(k){return p.pg[k]>0.005}).map(function(k){return'<li>'+esc(nomes[k])+': <b>'+brl(p.pg[k])+'</b></li>'}).join('');
-  h+='<div class="mes"><div class="n">'+(i===0?'Este mês':curtoMes(i))+'</div><div style="flex:1"><ul>'+it+'</ul>'+(p.quit.length?'<div class="festa mt">🎉 Zerou: '+p.quit.map(esc).join(', ')+'</div>':'')+'<div class="mut">Ainda falta: '+brl0(p.resta)+'</div></div></div>'});
- var ordem=r.dividas.map(function(d,i){return'<div class="divida'+(i===0?' alvo':'')+'"><div class="ordem">'+(i+1)+'</div><div class="info"><div class="nome">'+esc(d.nome)+'</div><div class="mut">Zera em '+(d.mq?cap(nomeMes(d.mq)):'—')+' · juros no caminho '+brl0(d.jp)+'</div></div></div>'}).join('');
- return topo('Seu plano mês a mês',(S.met==='neve'?'⛄ Bola de neve':'🏔️ Avalanche')+' · '+brl(S.orc+S.turbo)+' por mês')+'<div class="pad" style="margin-top:-6px">'+
- '<div class="card"><h3>Ordem de ataque</h3>'+ordem+'</div><div class="card"><h3>Quanto pagar em cada mês</h3>'+(h||'<p class="mut">Nada para pagar.</p>')+'</div>'+
- '<button class="btn sec" data-a="ics">⏰ Colocar os vencimentos na agenda do celular</button></div>';}
-
-var neg={id:null,modo:'avista',valor:'',parc:'',vparc:''};
-function tNeg(){
- var at=ativas();if(!at.length)return topo('Negociar')+'<div class="pad"><p>Nenhuma dívida em aberto.</p></div>';
- if(!neg.id||!S.dividas.some(function(d){return d.id===neg.id&&d.saldo>0}))neg.id=at.slice().sort(function(a,b){return b.juros-a.juros})[0].id;
- var d=S.dividas.filter(function(x){return x.id===neg.id})[0],res='';
- var v=num(neg.valor),n=parseInt(neg.parc)||0,vp=num(neg.vparc);
- if((neg.modo==='avista'&&v>0)||(neg.modo==='parcelado'&&n>0&&vp>0)){
-  var base=sim(S.turbo),nova=S.dividas.map(function(x){return Object.assign({},x)}),al=nova.filter(function(x){return x.id===d.id})[0],custo=0,orc=S.orc+S.turbo;
-  if(neg.modo==='avista'){al.saldo=0;custo=v;}else{al.saldo=n*vp;al.juros=0;al.minimo=vp;al.tipo='acordo';}
-  var com=simular(nova,orc,S.met),totB=base.total,totC=com.total+custo,eco=totB-totC,desc=neg.modo==='avista'?1-v/d.saldo:1-(n*vp)/d.saldo;
-  res='<div class="card"><h3>Resultado</h3><p>Desconto sobre o que você deve hoje: <b class="'+(desc>0?'ok':'ruim')+'">'+Math.round(desc*100)+'%</b></p><p class="mt">No total, você '+(eco>0?'<b class="ok">economiza '+brl0(eco)+'</b>':'<b class="ruim">paga '+brl0(-eco)+' a mais</b>')+' em relação ao plano atual.</p>'+
-  (com.ok?'<p class="mt">Nova Data da Liberdade: <b>'+cap(nomeMes(com.meses))+'</b>'+(base.meses-com.meses>0?' <span class="tag v">'+(base.meses-com.meses)+' meses antes</span>':'')+'</p>':'')+
-  (neg.modo==='avista'&&v>S.orc?'<div class="aviso mt">Esse valor à vista é maior do que o que cabe no seu mês. Só aceite se já tiver o dinheiro guardado.</div>':'')+
-  '<p class="mut mt">'+(eco>0?'Vale a pena. Peça o acordo por escrito antes de pagar.':'Não vale a pena assim. Use a contraproposta abaixo.')+'</p></div>';
-  if(!S.negociou){S.negociou=true;salvar();setTimeout(function(){ganhar('neg')},300);}}
- var alvoDesc=Math.round(d.saldo*(d.juros>=0.06?0.4:0.7));
- var msgs=[
-  ['Pedir proposta','Olá! Tenho uma dívida de '+tipo(d.tipo).n.toLowerCase()+' com vocês ('+d.nome+') e quero resolver. Hoje o saldo está em '+brl(d.saldo)+'. Gostaria de saber quais são as condições para quitar à vista e parcelado, com desconto de juros e multa. Podem me enviar a proposta por escrito?'],
-  ['Contraproposta à vista','Olá! Agradeço a proposta. Consigo pagar '+brl(alvoDesc)+' à vista para quitar totalmente a dívida ('+d.nome+'). É o valor que cabe no meu orçamento hoje. Se aceitarem, me enviem o boleto e o termo de quitação por escrito.'],
-  ['Parcelado sem juros novos','Olá! Quero regularizar a dívida ('+d.nome+'). Consigo pagar parcelas de até '+brl(Math.max(d.minimo,Math.round(S.orc*0.3)))+' por mês. Vocês conseguem um parcelamento nesse valor, sem juros sobre os juros antigos? Preciso da proposta por escrito antes de aceitar.']];
- return topo('Simulador de acordo','Veja se a proposta do banco vale a pena antes de aceitar')+'<div class="pad" style="margin-top:-6px">'+
- '<div class="card"><label style="margin-top:0">Qual dívida?</label><select id="nDiv">'+at.map(function(x){return'<option value="'+x.id+'"'+(x.id===neg.id?' selected':'')+'>'+esc(x.nome)+' · '+brl0(x.saldo)+'</option>'}).join('')+'</select>'+
- '<label>Proposta recebida</label><div class="chips"><span class="chip'+(neg.modo==='avista'?' on':'')+'" data-nm="avista">À vista</span><span class="chip'+(neg.modo==='parcelado'?' on':'')+'" data-nm="parcelado">Parcelado</span></div>'+
- (neg.modo==='avista'?'<label>Valor à vista</label><input id="nV" inputmode="decimal" placeholder="Ex.: '+brl0(d.saldo*0.5)+'" value="'+esc(neg.valor)+'">':
- '<div class="linha"><div><label>Nº de parcelas</label><input id="nP" inputmode="numeric" placeholder="Ex.: 12" value="'+esc(neg.parc)+'"></div><div><label>Valor da parcela</label><input id="nVP" inputmode="decimal" placeholder="R$ 0,00" value="'+esc(neg.vparc)+'"></div></div>')+
- '<button class="btn mt" data-a="simAc">Simular</button></div>'+res+
- '<div class="card"><h3>💬 Mensagens prontas</h3><p class="mut">Mande pelo WhatsApp oficial do banco ou da loja (confira o número no app ou no site deles).</p>'+
- msgs.map(function(m,i){return'<div class="mt"><b>'+m[0]+'</b><div class="msg">'+esc(m[1])+'</div><div class="linha"><button class="btn peq sec" data-cp="'+i+'">Copiar</button><a class="btn peq" style="background:#25D366" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(m[1])+'">Abrir no WhatsApp</a></div></div>'}).join('')+
- '<div class="aviso mt">🛡️ Cuidado com golpe: negocie só pelos canais oficiais (app, site ou Serasa Limpa Nome). Nunca pague boleto que chegou por mensagem de número desconhecido e nunca passe senha.</div></div></div>';}
-
-function tProg(){
- var p=progresso(),ini=S.dividas.reduce(function(s,d){return s+d.inicial},0),pago=ini-S.dividas.reduce(function(s,d){return s+d.saldo},0);
- return topo('Seu progresso','Cada pagamento registrado aproxima a sua data')+'<div class="pad" style="margin-top:-6px">'+
- '<div class="card centro"><div class="mut">Você já quitou</div><div class="grande">'+Math.round(p*100)+'%</div><div class="barra verde"><i style="width:'+(p*100)+'%"></i></div><p class="mut mt">'+brl0(pago)+' de '+brl0(ini)+'</p></div>'+
- '<div class="card"><h3>Registrar pagamento</h3><select id="pDiv">'+S.dividas.filter(function(d){return d.saldo>0}).map(function(d){return'<option value="'+d.id+'">'+esc(d.nome)+' · falta '+brl0(d.saldo)+'</option>'}).join('')+'</select><label>Valor pago</label><input id="pV" inputmode="decimal" placeholder="R$ 0,00"><button class="btn verde mt" data-a="pagar">✓ Registrar</button>'+
- '<div class="mt">'+S.dividas.map(function(d){var q=d.inicial?1-d.saldo/d.inicial:0;return'<div class="mt"><div style="display:flex;justify-content:space-between;font-size:14px"><b>'+esc(d.nome)+'</b><span>'+(d.saldo<=0.005?'<span class="tag v">zerada</span>':Math.round(q*100)+'%')+'</span></div><div class="barra'+(d.saldo<=0.005?' verde':'')+'"><i style="width:'+(q*100)+'%"></i></div></div>'}).join('')+'</div></div>'+
- '<div class="card"><h3>Conquistas</h3><div class="conq">'+CONQ.map(function(c){return'<div class="'+(S.conq[c.k]?'':'off')+'"><span class="e">'+c.e+'</span>'+c.n+'</div>'}).join('')+'</div></div>'+
- '<div class="card"><h3>Card para compartilhar</h3><p class="mut">Mostre sua evolução sem expor valores.</p><canvas id="card" width="1080" height="1350"></canvas><button class="btn" data-a="share">Compartilhar</button></div></div>';}
-
-function tMais(){return topo('Mais opções')+'<div class="pad" style="margin-top:-6px">'+
- '<div class="card"><h3>Minhas dívidas e valor do mês</h3><p class="mut">Mudou alguma coisa? Atualize e a data se recalcula.</p><button class="btn sec mt" data-a="editar">Editar dívidas e valor por mês</button></div>'+
- (PAGO?'':'<!--')+'<div class="card"><h3>⏰ Lembretes</h3><p class="mut">Baixe os vencimentos para a agenda do celular (Google Agenda, Apple, Outlook), com aviso 1 dia antes.</p><button class="btn sec mt" data-a="ics">Baixar lembretes</button></div>'+(PAGO?'':'-->')+
- '<div class="card"><h3>Cópia de segurança</h3><p class="mut">Seus dados ficam só neste aparelho. Salve uma cópia para trocar de celular.</p><div class="linha mt"><button class="btn peq sec" data-a="exp">Salvar cópia</button><label class="btn peq sec" style="margin:0;color:inherit">Restaurar<input type="file" id="imp" accept=".json" class="esconde"></label></div></div>'+
- '<div class="card"><h3>Aparência</h3><div class="chips"><span class="chip" data-tema="">Automático</span><span class="chip" data-tema="light">Claro</span><span class="chip" data-tema="dark">Escuro</span></div></div>'+
- '<div class="card"><h3>Começar do zero</h3><p class="mut">Apaga tudo deste aparelho.</p><button class="btn peq sec mt" data-a="zerar">Apagar meus dados</button></div>'+
- '<p class="mut centro">Sai do Vermelho · Grana em Ordem<br>Os juros sugeridos são médias de mercado. Confira no seu contrato. Este app não é um banco e não pede seus dados.</p></div>';}
-
+ var orc=num(S.orc),dv=S.dividas.map(function(d){return{nome:d.nome,saldo:d.saldo,juros:d.juros,minimo:minEst(d)}});
+ var somaMin=dv.reduce(function(s,d){return s+d.minimo},0),tot=dv.reduce(function(s,d){return s+d.saldo},0),r=simular(dv,orc),rm=simular(dv,somaMin);
+ var hero=r.ok?'<div class="hero"><div class="rot">Na simulação, você termina de pagar em</div><div class="grande">'+nomeMes(r.meses)+'</div><div class="cont"><div><b>'+r.meses+'</b><span>meses</span></div><div><b>'+brl(r.juros)+'</b><span>de juros</span></div></div><span class="selo-sim">Estimativa · não é promessa</span></div>'
+  :'<div class="hero"><div class="rot">Com '+brl(orc)+' por mês</div><div class="grande" style="font-size:26px">a dívida não termina</div><p style="color:#FFD2C4;font-size:15px">Os juros do mês (cerca de '+brl(dv.reduce(function(s,d){return s+d.saldo*d.juros},0))+') são maiores ou iguais ao que sobra para a dívida. Aqui, negociar faz diferença.</p></div>';
+ var comp='';
+ if(r.ok&&orc>somaMin+1)comp='<div class="card mt"><h3>Comparando com pagar só o mínimo</h3><div class="comp"><div class="bom"><span>Com '+brl(orc)+'/mês</span><b>'+tempo(r.meses)+'</b><span>'+brl(r.juros)+' de juros</span></div><div><span>Só o mínimo (~'+brl(somaMin)+'/mês)</span><b>'+(rm.ok?tempo(rm.meses):'não termina')+'</b><span>'+(rm.ok?brl(rm.juros)+' de juros':'em 50 anos')+'</span></div></div><p class="mut peq mt">Mínimo estimado em juros do mês + 3% do saldo. O mínimo real está na sua fatura ou contrato.</p></div>';
+ else if(r.ok&&orc<somaMin-1)comp='<div class="veredito a">Atenção: '+brl(orc)+' fica abaixo da soma dos mínimos estimados ('+brl(somaMin)+'). Alguma dívida pode atrasar. Vale negociar.</div>';
+ var lista=r.ordem.map(function(d,i){var o=S.dividas.filter(function(x){return x.nome===d.nome})[0]||{};return'<div class="item"><div class="ic">'+(i+1)+'º</div><div class="tx"><b>'+esc(d.nome)+'</b><span class="mut peq">'+brl(o.saldo||0)+' · '+pct(o.juros||0)+' ao mês'+(d.mq?' · quitada no mês '+d.mq:'')+'</span></div><button class="x" data-del="'+esc(o.id)+'" aria-label="Remover">×</button></div>'}).join('');
+ return topo(1)+cab('Sua simulação',brl(tot)+' em dívidas · '+brl(orc)+' por mês')+'<div class="pad">'+hero+comp+
+ '<div class="card mt"><h3>Ordem sugerida: maior juros primeiro</h3>'+lista+'<button class="btn sec mt" data-a="outra">+ Adicionar outra dívida</button></div>'+
+ '<button class="btn" data-a="acordo">🤝 Recebeu uma proposta? Simule o acordo</button>'+
+ '<button class="btn sec mt" data-a="descobrir">🔎 Descobrir todas as minhas dívidas</button>'+
+ '<a class="btn zap mt" data-ev="clique_canal" target="_blank" rel="noopener" href="'+CANAL+'">Receber dicas no WhatsApp (seg, qua e sex)</a>'+
+ '<p class="mut centro peq" style="margin-top:6px">Canal da Grana em Ordem: ninguém vê o seu número.</p>'+
+ '<h3 style="margin:22px 0 10px">Próximo passo: negociar <span class="cad">🔒 Kit</span></h3>'+kits()+
+ '<button class="btn sec" data-a="editarOrc">Mudar o valor por mês</button></div>'}
+function tAcordo(){
+ var d0=S.dividas[0]||{};var sal=AC.saldo!==''?AC.saldo:(d0.saldo?String(Math.round(d0.saldo)):''),jur=AC.juros!==''?AC.juros:(d0.juros?String(+(d0.juros*100).toFixed(2)).replace('.',','):'6'),mes=AC.mes!==''?AC.mes:esc(S.orc);
+ var res='';if(AC.res)res=resAcordo(AC.res);
+ return topo(1)+cab('Vale a pena aceitar este acordo?','Compare a proposta com o custo de seguir pagando. Simulação com os seus números.')+
+ '<div class="pad"><div class="card"><label style="margin-top:0">Quanto você deve hoje nessa dívida?</label><input id="aSal" inputmode="decimal" placeholder="Ex.: 3.200" value="'+esc(sal)+'">'+
+ '<div style="display:flex;gap:10px"><div style="flex:1"><label>Juros ao mês (%)</label><input id="aJur" inputmode="decimal" value="'+esc(jur)+'"></div><div style="flex:1"><label>Cabe por mês</label><input id="aMes" inputmode="decimal" placeholder="Ex.: 300" value="'+esc(mes)+'"></div></div>'+
+ '<label>O que o credor ofereceu?</label><div class="chips"><span class="chip'+(AC.modo==='vista'?' on':'')+'" data-modo="vista">À vista</span><span class="chip'+(AC.modo==='parc'?' on':'')+'" data-modo="parc">Parcelado</span></div>'+
+ (AC.modo==='vista'?'<label>Valor à vista</label><input id="aVis" inputmode="decimal" placeholder="Ex.: 1.500" value="'+esc(AC.vista)+'">'
+ :'<div style="display:flex;gap:10px"><div style="flex:1"><label>Nº de parcelas</label><input id="aN" inputmode="numeric" placeholder="Ex.: 12" value="'+esc(AC.n)+'"></div><div style="flex:1"><label>Valor de cada</label><input id="aP" inputmode="decimal" placeholder="Ex.: 190" value="'+esc(AC.p)+'"></div></div>')+
+ '<button class="btn mt" data-a="simAcordo">Comparar</button></div>'+res+
+ '<div class="selo">ℹ️<span>Simulação com os números que você colocou. As condições reais dependem do credor. Peça sempre a proposta por escrito e negocie só por canal oficial.</span></div></div>'}
+function resAcordo(x){
+ var cls,txt;
+ if(x.modo==='parc'&&x.p>x.mes+0.5){cls='r';txt='A parcela ('+brl(x.p)+') passa do que cabe no seu mês ('+brl(x.mes)+'). Acordo que não cabe costuma atrasar de novo. Vale pedir mais parcelas ou um valor menor.'}
+ else if(x.sem.ok&&x.tot>=x.sem.total-0.5){cls='a';txt='Pelos números, esta proposta custa '+brl(x.tot)+' e seguir pagando '+brl(x.mes)+' por mês custaria '+brl(x.sem.total)+'. Não há economia: vale pedir uma condição melhor.'}
+ else if(!x.sem.ok){cls='v';txt='Seguindo com '+brl(x.mes)+' por mês, a dívida não termina: os juros comem a parcela. A proposta encerra a dívida em '+(x.modo==='vista'?'1 pagamento':x.n+' parcelas')+' e soma '+brl(x.tot)+'.'}
+ else{cls='v';txt='Pelos números, a proposta custa '+brl(x.sem.total-x.tot)+' a menos'+(x.mesesAc<x.sem.meses?' e termina '+tempo(x.sem.meses-x.mesesAc)+' antes':'')+' do que seguir pagando '+brl(x.mes)+' por mês.'}
+ var aviso=x.modo==='vista'?'<p class="mut peq mt">À vista exige ter '+brl(x.tot)+' disponível agora, sem deixar outra conta atrasar.</p>':'';
+ return'<div class="card mt"><h3>Resultado da simulação</h3><div class="comp"><div class="'+(cls==='v'?'bom':'')+'"><span>Proposta</span><b>'+brl(x.tot)+'</b><span>'+(x.modo==='vista'?'à vista':x.n+'x de '+brl(x.p))+' · desconto de '+Math.max(0,Math.round((1-x.tot/x.sal)*100))+'% sobre o saldo</span></div><div><span>Seguir pagando '+brl(x.mes)+'/mês</span><b>'+(x.sem.ok?brl(x.sem.total):'não termina')+'</b><span>'+(x.sem.ok?tempo(x.sem.meses):'os juros comem a parcela')+'</span></div></div>'+
+ '<div class="veredito '+cls+'">'+txt+'</div>'+aviso+
+ '<div class="card kit mt" style="margin-bottom:0;box-shadow:none"><b>💬 Próximo passo: pedir a proposta por escrito</b><p class="mut" style="font-size:14px">No Kit de Negociação, a mensagem pronta para o seu tipo de credor já vem com estes números.</p><button class="btn cor mt" data-a="kit0">Ver a mensagem pronta 🔒</button></div></div>'}
+function tDescobrir(){ev('clique_canais_oficiais',true);
+ var L=[['Registrato (Banco Central)','Lista empréstimos, financiamentos e cartões no seu nome, de graça, com login gov.br.','https://www.bcb.gov.br/cidadaniafinanceira/registrato'],['Serasa','Consulta de dívidas negativadas e ofertas de acordo pelo site ou app oficial.','https://www.serasa.com.br/'],['Consumidor.gov.br','Canal público para reclamar e negociar com empresas cadastradas.','https://www.consumidor.gov.br/'],['App ou site oficial do credor','Banco, loja ou empresa de serviço: negocie só pelos canais que aparecem no app ou site oficial.','']];
+ return topo(1)+cab('Descubra todas as suas dívidas','Onde consultar de graça, só em canais oficiais.')+'<div class="pad"><div class="card">'+
+ L.map(function(l){return'<div class="item"><div class="ic">🔎</div><div class="tx"><b>'+l[0]+'</b><span class="mut peq">'+l[1]+'</span>'+(l[2]?'<br><a data-ev="clique_canal_oficial" target="_blank" rel="noopener" href="'+l[2]+'">Abrir site oficial ›</a>':'')+'</div></div>'}).join('')+'</div>'+
+ '<div class="card"><h3>Antes de pagar qualquer acordo</h3><ul class="check alerta"><li>Nunca pague boleto ou Pix recebido de número desconhecido, mesmo com o nome do banco.</li><li>Confira se o favorecido do boleto ou Pix é a empresa credora (nome e CNPJ).</li><li>Negocie só pelo app, site ou telefone oficial do credor.</li><li>Peça a proposta por escrito antes de pagar.</li><li>Ninguém pede senha, código ou foto do cartão para negociar.</li></ul></div>'+
+ '<button class="btn" data-a="acordo">🤝 Simular uma proposta</button></div>'}
+/* ===== Kit bloqueado ===== */
+function abreKit(i){ev('clique_kit_bloqueado');var k=KITS[i];
+ document.getElementById('folha').innerHTML='<div style="font-size:34px">'+k[0]+'</div><h3 style="margin:6px 0">'+k[1]+' <span class="cad">🔒 Kit</span></h3><p class="mut">'+k[2]+'</p>'+
+ '<ul class="check mt"><li>Mensagens por tipo de credor, preenchidas com os seus números</li><li>Simulações ilimitadas e comparação de propostas</li><li>Roteiro de ligação e plano de 21 missões</li></ul>'+
+ '<a class="btn cor mt" data-ev="clique_oferta" href="'+OFERTA+'">Conhecer o plano completo</a><button class="btn sec mt" data-a="fechar">Agora não</button>';
+ document.getElementById('fundo').classList.remove('esconde')}
 /* ===== Ações ===== */
-function lerForm(){var t=(ed&&ed.tipo)||'rotativo';return{tipo:t,nome:document.getElementById('fNome').value.trim(),saldo:num(document.getElementById('fSaldo').value),minimo:num(document.getElementById('fMin').value),juros:num(document.getElementById('fJur').value)/100,dia:Math.min(31,Math.max(0,parseInt(document.getElementById('fDia').value)||0))}}
+function ler(id){var e=document.getElementById(id);return e?e.value:null}
+function guarda(){var v;if((v=ler('iSaldo'))!==null)F.saldo=v;if((v=ler('iJur'))!==null)F.juros=v;if((v=ler('iOrc'))!==null)S.orc=v;
+ if((v=ler('aSal'))!==null)AC.saldo=v;if((v=ler('aJur'))!==null)AC.juros=v;if((v=ler('aMes'))!==null)AC.mes=v;if((v=ler('aVis'))!==null)AC.vista=v;if((v=ler('aN'))!==null)AC.n=v;if((v=ler('aP'))!==null)AC.p=v}
+function ir(t){hist.push(tela);tela=t;render()}
 var A={
- comecar:function(){aba='diag';passo=1;ed=null;render();try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'evento-comecou-teste',title:'evento-comecou-teste',event:true})}catch(e){}},
- exemplo:function(){S=novo();S.dividas=[
-  {id:'a',tipo:'rotativo',nome:'Cartão de crédito',saldo:3200,inicial:3200,minimo:320,juros:.14,dia:10},
-  {id:'b',tipo:'cheque',nome:'Cheque especial',saldo:1800,inicial:1800,minimo:180,juros:.08,dia:5},
-  {id:'c',tipo:'crediario',nome:'Crediário da loja',saldo:900,inicial:900,minimo:150,juros:.07,dia:15},
-  {id:'d',tipo:'emprestimo',nome:'Empréstimo pessoal',saldo:6500,inicial:6500,minimo:410,juros:.045,dia:20}];S.orc=1300;salvar();ganhar('diag');aba='inicio';render();ev('inicio_exemplo');ev('data_vista')},
- rapido:function(){aba='rapido';render();ev('inicio_rapido',true)},
- inicioBoas:function(){aba='boas';render()},
- verRapido:function(){var t=num(document.getElementById('rTot').value),m=num(document.getElementById('rMes').value);R.total=document.getElementById('rTot').value;R.mes=document.getElementById('rMes').value;if(!t){toast('Coloque quanto você deve no total');return}if(!m){toast('Coloque quanto cabe por mês');return}R.res=simular([{id:'r',nome:'Total',tipo:'outro',saldo:t,juros:R.jur,minimo:0}],m,'neve');aba='rapres';render();if(R.res.ok)setTimeout(confete,200);ev('data_vista')},
- detalhar:function(){var t=num(R.total),m=num(R.mes);S=novo();S.dividas=[{id:'r'+Date.now().toString(36),tipo:'outro',nome:'Minhas dívidas (total)',saldo:t,inicial:t,minimo:Math.max(30,Math.round(t*0.05)),juros:R.jur,dia:0}];S.orc=m;salvar();aba='diag';passo=1;ed=null;render();toast('Edite ou troque pelo detalhe de cada dívida')},
- addDiv:function(){var f=lerForm();if(!f.saldo){toast('Coloque quanto você deve hoje');return}if(!f.nome)f.nome=tipo(f.tipo).n;if(!f.minimo)f.minimo=Math.max(30,Math.round(f.saldo*0.05));
-  if(ed&&ed.id){var d=S.dividas.filter(function(x){return x.id===ed.id})[0];var dif=f.saldo-d.saldo;Object.assign(d,f);d.inicial=Math.max(d.inicial+dif,f.saldo)}else{f.id=Date.now().toString(36);f.inicial=f.saldo;S.dividas.push(f)}
-  ed=null;salvar();render()},
- passo1:function(){passo=1;render()},passo2:function(){passo=2;render()},
- calcular:function(){var o=num(document.getElementById('fOrc').value);if(!o){toast('Coloque um valor por mês');return}S.orc=o;salvar();ganhar('diag');aba='inicio';render();setTimeout(confete,200);try{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'evento-data-calculada-gratis',title:'evento-data-calculada-gratis',event:true})}catch(e){}ev('data_vista')},
- simAc:function(){render()},
- pagar:function(){var id=document.getElementById('pDiv').value,v=num(document.getElementById('pV').value);if(!v){toast('Coloque o valor pago');return}var d=S.dividas.filter(function(x){return x.id===id})[0];d.saldo=Math.max(0,d.saldo-v);S.pagos.push({id:id,v:v,t:Date.now()});salvar();toast('Pagamento registrado! Faltam '+brl0(d.saldo));checar();render()},
- share:function(){var c=document.getElementById('card');if(!c){c=document.createElement('canvas');c.width=1080;c.height=1350;desenharCard(c)}c.toBlob(function(b){var f=new File([b],'sai-do-vermelho.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],text:'Descubra a sua Data da Liberdade de graça: '+location.origin+'/sai-do-vermelho/'}).catch(function(){})}else{var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sai-do-vermelho.png';a.click()}})},
- ics:function(){var L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Grana em Ordem//Sai do Vermelho//PT','CALSCALE:GREGORIAN'],h=new Date(),st=function(d){return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')};
-  var r=sim(S.turbo),pl=r.plano[0]?r.plano[0].pg:{};
-  var ie=function(t){return String(t).replace(/([,;\\])/g,'\\$1')};
-  ativas().forEach(function(d){if(!d.dia)return;var sd=r.dividas.filter(function(y){return y.id===d.id})[0]||{};var dt=new Date(h.getFullYear(),h.getMonth(),Math.min(d.dia,28));if(dt<h)dt.setMonth(dt.getMonth()+1);var m=(sd.mq||r.meses||12);
-   L.push('BEGIN:VEVENT','UID:sdv-'+d.id+'@granaemordem','DTSTAMP:'+st(h)+'T120000Z','DTSTART;VALUE=DATE:'+st(dt),'RRULE:FREQ=MONTHLY;COUNT='+Math.max(1,Math.min(120,m)),'SUMMARY:'+ie('Pagar '+d.nome+' (Sai do Vermelho)'),'DESCRIPTION:'+ie('Valor do plano neste mês: '+brl(pl[d.id]||d.minimo)+'. Confira o plano no app.'),'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:'+ie('Vence amanhã: '+d.nome),'END:VALARM','END:VEVENT')});
-  if(r.ok){var lib=maisMeses(r.meses);L.push('BEGIN:VEVENT','UID:sdv-liberdade@granaemordem','DTSTAMP:'+st(h)+'T120000Z','DTSTART;VALUE=DATE:'+st(lib),'SUMMARY:🕊️ Data da Liberdade: fora do vermelho!','END:VEVENT')}
-  L.push('END:VCALENDAR');if(L.length<6){toast('Coloque o dia de vencimento nas dívidas');return}
-  var b=new Blob([L.join('\r\n')],{type:'text/calendar'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='lembretes-sai-do-vermelho.ics';a.click();ganhar('lem');toast('Abra o arquivo baixado para adicionar à agenda')},
- exp:function(){var b=new Blob([JSON.stringify(S)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='sai-do-vermelho-copia.json';a.click()},
- editar:function(){aba='diag';passo=1;ed=null;render()},
- voltarRes:function(){ed=null;aba='inicio';render()},
- zerar:function(){if(!confirmar())return;S=novo();salvar();aba='boas';render()}};
-var zc=0;function confirmar(){zc++;if(zc<2){toast('Toque de novo para confirmar');setTimeout(function(){zc=0},3000);return false}zc=0;return true}
-
-function ligar(){
- var app=document.getElementById('app');
- [].forEach.call(app.querySelectorAll('[data-a]'),function(b){b.onclick=function(){A[b.dataset.a]()}});
- [].forEach.call(app.querySelectorAll('[data-t2]'),function(b){b.onclick=function(){ir(b.dataset.t2)}});
- [].forEach.call(app.querySelectorAll('[data-tipo]'),function(b){b.onclick=function(){var keep=document.getElementById('fNome')?lerForm():{};ed=Object.assign({},ed||{},keep,{tipo:b.dataset.tipo,juros:tipo(b.dataset.tipo).j});if(!keep.saldo)ed.saldo='';if(!keep.minimo)ed.minimo='';render()}});
- [].forEach.call(app.querySelectorAll('[data-del]'),function(b){b.onclick=function(){S.dividas=S.dividas.filter(function(d){return d.id!==b.dataset.del});salvar();render()}});
- [].forEach.call(app.querySelectorAll('[data-ed]'),function(b){b.onclick=function(){ed=Object.assign({},S.dividas.filter(function(d){return d.id===b.dataset.ed})[0]);render()}});
- [].forEach.call(app.querySelectorAll('[data-met]'),function(b){b.onclick=function(){S.met=b.dataset.met;salvar();ganhar('plano');render()}});
- [].forEach.call(app.querySelectorAll('[data-nm]'),function(b){b.onclick=function(){guardaNeg();neg.modo=b.dataset.nm;render()}});
- [].forEach.call(app.querySelectorAll('[data-cp]'),function(b){b.onclick=function(){var t=b.parentNode.previousSibling.textContent;try{navigator.clipboard.writeText(t).then(function(){toast('Mensagem copiada')},function(){toast('Segure o texto para copiar')})}catch(e){toast('Segure o texto para copiar')}}});
- [].forEach.call(app.querySelectorAll('[data-tema]'),function(b){b.onclick=function(){var t=b.dataset.tema;if(t)document.documentElement.setAttribute('data-theme',t);else document.documentElement.removeAttribute('data-theme');try{localStorage.setItem('sdv_tema',t)}catch(e){}}});
- [].forEach.call(app.querySelectorAll('[data-jr]'),function(b){b.onclick=function(){R.total=document.getElementById('rTot').value;R.mes=document.getElementById('rMes').value;R.jur=+b.dataset.jr;render()}});
- [].forEach.call(app.querySelectorAll('[data-ev]'),function(b){b.onclick=function(e){ev(b.dataset.ev);if(b.target!=='_blank'&&b.href){e.preventDefault();var h=b.href;setTimeout(function(){location.href=h},350)}}});
- var nd=document.getElementById('nDiv');if(nd)nd.onchange=function(){neg={id:nd.value,modo:neg.modo,valor:'',parc:'',vparc:''};render()};
- var sa=app.querySelector('[data-a="simAc"]');if(sa)sa.onclick=function(){guardaNeg();render()};
- var tr=document.getElementById('turbo');if(tr)tr.oninput=function(){S.turbo=+tr.value;salvar();var r0=sim(0),r=sim(S.turbo),g=r0.meses-r.meses;document.getElementById('tv').textContent=brl0(S.turbo);document.getElementById('tg').textContent=S.turbo?(g>0?g+' meses antes · '+brl0(r0.juros-r.juros)+' a menos de juros':'quase nada muda'):'arraste para ver';clearTimeout(tr._t);tr._t=setTimeout(render,700)};
- var im=document.getElementById('imp');if(im)im.onchange=function(){var f=im.files[0];if(!f)return;f.text().then(function(t){try{var o=JSON.parse(t);if(!o.dividas)throw 0;S=o;salvar();toast('Cópia restaurada');aba='inicio';render()}catch(e){toast('Arquivo inválido')}})};
- if(document.getElementById('card'))desenharCard();}
-function guardaNeg(){var g=function(i){var e=document.getElementById(i);return e?e.value:''};if(document.getElementById('nV'))neg.valor=g('nV');if(document.getElementById('nP')){neg.parc=g('nP');neg.vparc=g('nVP')}}
-
-/* ===== Card compartilhável ===== */
-function desenharCard(cv){var c=cv||document.getElementById('card'),x=c.getContext('2d'),p=progresso(),r=sim(S.turbo);
- var g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,'#0E4D64');g.addColorStop(1,'#0A3A4C');x.fillStyle=g;x.fillRect(0,0,1080,1350);
- x.textAlign='center';x.fillStyle='#FF7A59';x.font='800 40px Inter,Segoe UI,Arial';x.fillText('SAI DO VERMELHO',540,150);
- if(p<0.005){x.fillStyle='#fff';x.font='900 84px Inter,Segoe UI,Arial';x.fillText('Descobri o dia',540,330);x.fillText('em que eu saio',540,430);x.fillText('do vermelho',540,530);x.font='600 46px Inter,Segoe UI,Arial';x.fillStyle='#FFC6B5';x.fillText('e já comecei o plano 💪',540,640);}else{
- x.fillStyle='#fff';x.font='900 84px Inter,Segoe UI,Arial';x.fillText('Já quitei',540,330);
- x.font='900 260px Inter,Segoe UI,Arial';x.fillStyle='#FFC6B5';x.fillText(Math.round(p*100)+'%',540,600);
- x.fillStyle='#fff';x.font='700 56px Inter,Segoe UI,Arial';x.fillText('das minhas dívidas',540,690);}
- x.fillStyle='rgba(255,255,255,.15)';rr(x,140,760,800,40,20);x.fill();x.fillStyle='#FF7A59';rr(x,140,760,Math.max(40,800*p),40,20);x.fill();
- x.fillStyle='#CFE3EA';x.font='600 46px Inter,Segoe UI,Arial';x.fillText('Minha Data da Liberdade:',540,940);
- x.fillStyle='#fff';x.font='900 70px Inter,Segoe UI,Arial';x.fillText(r.ok?cap(nomeMes(r.meses)):'chegando',540,1030);
- var n=CONQ.filter(function(c){return S.conq[c.k]}).map(function(c){return c.e}).join('  ');x.font='64px Arial';x.fillText(n,540,1150);
- x.fillStyle='#9FC3CF';x.font='600 38px Inter,Segoe UI,Arial';x.fillText('@granaemordem_oficial',540,1265);}
-function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
-
-/* ===== Confete ===== */
-function confete(){var c=document.getElementById('confete');c.classList.remove('esconde');c.width=innerWidth;c.height=innerHeight;var x=c.getContext('2d'),P=[],cores=['#FF7A59','#F2B84B','#1F9D68','#8FD3EA','#fff'];
- for(var i=0;i<120;i++)P.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,vx:(Math.random()-.5)*3,vy:2+Math.random()*4,s:5+Math.random()*6,c:cores[i%5],r:Math.random()*6});
- var t=0;(function f(){x.clearRect(0,0,c.width,c.height);P.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.r+=.1;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);x.restore()});if(++t<150)requestAnimationFrame(f);else c.classList.add('esconde')})()}
-
-[].forEach.call(document.querySelectorAll('#nav button'),function(b){b.onclick=function(){ir(b.dataset.t)}});
-try{var tm=localStorage.getItem('sdv_tema');if(tm)document.documentElement.setAttribute('data-theme',tm)}catch(e){}
+ comecar:function(){ev('inicio_rapido',true);F={tipo:'cartao',saldo:'',juros:''};ir(S.dividas.length?'passo1':'passo1')},
+ exemplo:function(){ev('inicio_exemplo');S.dividas=[{id:'e1',nome:'Cartão de crédito',tipo:'cartao',saldo:3200,juros:.12},{id:'e2',nome:'Cheque especial',tipo:'cheque',saldo:1800,juros:.08},{id:'e3',nome:'Crediário / cartão de loja',tipo:'loja',saldo:900,juros:.07},{id:'e4',nome:'Empréstimo pessoal',tipo:'emprestimo',saldo:6500,juros:.045}];S.orc='1.300';salvar();ir('plano');ev('data_vista');toast('Exemplo: R$ 12.400 em 4 dívidas. Troque pelos seus números.')},
+ verPlano:function(){ir('plano')},
+ passo2:function(){var s=num(F.saldo),j=num(F.juros!==''?F.juros:String(tipo(F.tipo).j*100));if(!s){toast('Coloque quanto você deve nessa dívida');return}if(j>30){toast('Confira o juros: '+j+'% ao mês parece alto');return}
+  var t=tipo(F.tipo),n=t.n;var iguais=S.dividas.filter(function(d){return d.nome.indexOf(n)===0}).length;S.dividas.push({id:'d'+Date.now().toString(36),nome:n+(iguais?' '+(iguais+1):''),tipo:t.k,saldo:s,juros:j/100});salvar();
+  if(num(S.orc)){ir('plano');ev('data_vista')}else ir('passo2')},
+ calcular:function(){if(!num(S.orc)){toast('Coloque quanto cabe por mês');return}salvar();tela='plano';hist=['inicio'];render();ev('data_vista')},
+ outra:function(){F={tipo:'cartao',saldo:'',juros:''};ir('passo1')},
+ editarOrc:function(){ir('passo2')},
+ acordo:function(){AC.res=null;ir('acordo')},
+ descobrir:function(){ir('descobrir')},
+ simAcordo:function(){var sal=num(AC.saldo),j=num(AC.juros)/100,mes=num(AC.mes);if(!sal){toast('Coloque quanto você deve');return}if(!mes){toast('Coloque quanto cabe por mês');return}
+  var tot,n=0,p=0,mesesAc;if(AC.modo==='vista'){tot=num(AC.vista);mesesAc=1;if(!tot){toast('Coloque o valor à vista');return}}else{n=Math.round(num(AC.n));p=num(AC.p);if(!n||!p){toast('Coloque as parcelas e o valor de cada');return}tot=n*p;mesesAc=n}
+  if(S.acordos>=1&&!AC.res){abreKit(1);return}
+  AC.res={modo:AC.modo,sal:sal,mes:mes,tot:tot,n:n,p:p,mesesAc:mesesAc,sem:simular([{nome:'d',saldo:sal,juros:j,minimo:0}],mes)};
+  S.acordos=(S.acordos||0)+1;salvar();render();ev('simulacao_acordo');setTimeout(function(){var c=document.querySelectorAll('.card');c[c.length-1].scrollIntoView({behavior:'smooth'})},50)},
+ voltar:function(){tela=hist.pop()||'inicio';render()},
+ fechar:function(){document.getElementById('fundo').classList.add('esconde')}
+};
+for(var i=0;i<KITS.length;i++)(function(i){A['kit'+i]=function(){abreKit(i)}})(i);
+document.addEventListener('click',function(e){
+ var b=e.target.closest('[data-a],[data-tipo],[data-modo],[data-del],[data-ev]');if(!b)return;
+ if(b.id==='fundo')return;
+ guarda();
+ if(b.dataset.a&&A[b.dataset.a]){A[b.dataset.a]();return}
+ if(b.dataset.tipo){F.tipo=b.dataset.tipo;F.juros='';render();return}
+ if(b.dataset.modo){AC.modo=b.dataset.modo;AC.res=null;render();return}
+ if(b.dataset.del){S.dividas=S.dividas.filter(function(d){return d.id!==b.dataset.del});salvar();if(!S.dividas.length){tela='inicio';hist=[]}render();return}
+ if(b.dataset.ev){var pronto=!!(window.goatcounter&&goatcounter.count);ev(b.dataset.ev);
+  /* com o contador carregado, ele envia por sendBeacon e o link segue normal; sem ele, espera 0,35 s para dar tempo */
+  if(!pronto&&b.target!=='_blank'&&b.href){e.preventDefault();var h=b.href;setTimeout(function(){location.assign(h)},350)}}
+});
+document.getElementById('fundo').addEventListener('click',function(e){if(e.target.id==='fundo')A.fechar()});
+function render(){var t=({inicio:tInicio,passo1:tPasso1,passo2:tPasso2,plano:tPlano,acordo:tAcordo,descobrir:tDescobrir})[tela]||tInicio;document.getElementById('app').innerHTML=t();window.scrollTo(0,0)}
 render();
-
 </script>
 </body>
 </html>
