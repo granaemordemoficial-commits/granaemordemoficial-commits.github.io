@@ -315,12 +315,13 @@ function cap(s){return s.charAt(0).toUpperCase()+s.slice(1)}
 function tPlano(){
  var r=sim(S.turbo),h='',semData=r.cresce;
  var nomes={};S.dividas.forEach(function(d){nomes[d.id]=d.nome});
- r.plano.slice(0,Math.min(r.plano.length,120)).forEach(function(p,i){
+ var planoLista=semData?r.plano.slice(0,12):r.plano.slice(0,Math.min(r.plano.length,120));/* quando o saldo cresce, o plano mostra só os próximos 12 meses, sem data de quitação */
+ planoLista.forEach(function(p,i){
   var it=Object.keys(p.pg).filter(function(k){return p.pg[k]>0.005}).map(function(k){return'<li>'+esc(nomes[k])+': <b>'+brl(p.pg[k])+'</b></li>'}).join('');
-  h+='<div class="mes"><div class="n">'+(i===0?'Este mês':curtoMes(i))+'</div><div style="flex:1"><ul>'+it+'</ul>'+(p.quit.length?'<div class="festa mt">'+ico('festa','p')+'Zera na simulação: '+p.quit.map(esc).join(', ')+'</div>':'')+'<div class="mut">Ainda falta: '+brl0(p.resta)+'</div></div></div>'});
+  h+='<div class="mes"><div class="n">'+(i===0?'Este mês':curtoMes(i))+'</div><div style="flex:1"><ul>'+it+'</ul>'+(p.quit.length&&!semData?'<div class="festa mt">'+ico('festa','p')+'Zera na simulação: '+p.quit.map(esc).join(', ')+'</div>':'')+'<div class="mut">Ainda falta: '+brl0(p.resta)+'</div></div></div>'});
  var ordem=r.dividas.map(function(d,i){return'<div class="divida'+(i===0?' alvo':'')+'"><div class="ordem">'+(i+1)+'</div><div class="info"><div class="nome">'+esc(d.nome)+'</div><div class="mut">'+(semData?'Sem data na simulação: a parcela não cobre os juros':'Termina (estimativa) em '+(d.mq?cap(nomeMes(d.mq)):'—'))+' · juros no caminho '+brl0(d.jp)+'</div></div></div>'}).join('');
  return topo('Seu plano mês a mês',(S.met==='neve'?'Bola de neve':'Avalanche')+' · '+brl(S.orc+S.turbo)+' por mês')+'<div class="pad" style="margin-top:-6px">'+
- (semData?'<div class="aviso">'+ico('alerta','p')+'<span><b>Com '+brl0(S.orc+S.turbo)+' por mês, os juros de cerca de '+brl0(r.jurosMes1)+' comem a parcela inteira: o saldo cresce na simulação.</b><br>Para a dívida começar a cair, seria preciso pagar mais de '+brl0(r.minParaCair)+' por mês, na simulação.</span></div>':'')+'<div class="card"><h3>Ordem sugerida</h3><p class="mut">Simulação com os números que você colocou.</p>'+ordem+'</div><div class="card"><h3>Quanto pagar em cada mês</h3>'+(h||'<p class="mut">Nada para pagar.</p>')+'</div>'+
+ (semData?'<div class="aviso">'+ico('alerta','p')+'<span><b>Com '+brl0(S.orc+S.turbo)+' por mês, os juros de cerca de '+brl0(r.jurosMes1)+' comem a parcela inteira: o saldo cresce na simulação.</b><br>Para a dívida começar a cair, seria preciso pagar mais de '+brl0(r.minParaCair)+' por mês, na simulação.</span></div>':'')+'<div class="card"><h3>Ordem sugerida</h3><p class="mut">Simulação com os números que você colocou.</p>'+ordem+'</div><div class="card"><h3>Quanto pagar em cada mês</h3>'+(semData?'<p class="mut">Na simulação, com esse valor por mês o saldo cresce; o plano mostra os próximos 12 meses, sem data de quitação.</p>':'')+(h||'<p class="mut">Nada para pagar.</p>')+'</div>'+
  '<button class="btn sec" data-a="ics">'+ico('sino','p')+'Colocar os vencimentos na agenda do celular</button>'+RODAPE+'</div>';}
 
 var neg={id:null,modo:'avista',valor:'',parc:'',vparc:''};
