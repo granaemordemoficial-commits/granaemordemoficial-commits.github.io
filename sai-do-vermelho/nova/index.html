@@ -183,14 +183,14 @@ function tipo(k){for(var i=0;i<TIPOS.length;i++)if(TIPOS[i].k===k)return TIPOS[i
 function minEst(d){return Math.min(d.saldo,Math.max(30,d.saldo*(d.juros+0.03)))}
 /* ===== Motor: avalanche (maior juros primeiro) ===== */
 function simular(dv,orc,minDin){
- var at=dv.filter(function(x){return x.saldo>0.005}).map(function(x){return{nome:x.nome,saldo:+x.saldo,juros:+x.juros,minimo:+x.minimo||0,pago:0,mq:null}});
+ var at=dv.filter(function(x){return x.saldo>0.005}).map(function(x){return{nome:x.nome,saldo:+x.saldo,juros:+x.juros,minimo:+x.minimo||0,pago:0,mq:null,teto:x.teto||0,jac:0}});
  at.sort(function(a,b){return(b.juros-a.juros)||(a.saldo-b.saldo)});
  var soma=function(){return at.reduce(function(s,x){return s+Math.max(0,x.saldo)},0)};
  var r={ok:true,meses:0,juros:0,total:0,ordem:at,hist:[soma()]};
  for(var m=0;m<600;m++){
   var ab=at.filter(function(x){return x.saldo>0.005});if(!ab.length)break;
   if(minDin)orc=ab.reduce(function(s,x){return s+Math.max(30,x.saldo*(x.juros+0.03))},0);
-  ab.forEach(function(x){var j=x.saldo*x.juros;x.saldo+=j;r.juros+=j});
+  ab.forEach(function(x){var j=x.saldo*x.juros;if(x.teto)j=Math.max(0,Math.min(j,x.teto-x.jac));x.jac+=j;x.saldo+=j;r.juros+=j});
   var cx=orc;
   ab.forEach(function(x){var p=Math.min(x.minimo,x.saldo,cx);x.saldo-=p;x.pago+=p;cx-=p});
   for(var i=0;i<at.length&&cx>0.005;i++){var y=at[i];if(y.saldo<=0.005)continue;var q=Math.min(cx,y.saldo);y.saldo-=q;y.pago+=q;cx-=q}
@@ -222,7 +222,7 @@ function linhaTempo(a,b){/* a = plano, b = só o mínimo (pode ser null) */
  return s}
 /* ===== Telas ===== */
 function tInicio(){ev('tela_vista',true);
- var dvx=EXEMPLO.map(function(d){return{nome:d.nome,saldo:d.saldo,juros:d.juros,minimo:minEst(d)}}),ex=simular(dvx,1800),exm=simular(dvx,0,1),mx=Math.max(ex.meses,exm.meses);
+ var dvx=EXEMPLO.map(function(d){return{nome:d.nome,saldo:d.saldo,juros:d.juros,minimo:minEst(d),teto:d.tipo==='cartao'?d.saldo:0}}),ex=simular(dvx,1800),exm=simular(dvx,0,1),mx=Math.max(ex.meses,exm.meses);
  return topo()+cab('Organize suas dívidas com um plano simples.','Simule quando elas podem acabar e se uma proposta de acordo cabe no seu bolso. Grátis, sem CPF e sem cadastro.')+
  '<div class="pad"><button class="btn" data-a="comecar">Começar minha simulação '+ico('dir','p')+'</button>'+
  '<p class="legenda">Você só precisa de 2 números: 1 dívida e quanto cabe por mês.</p>'+
@@ -255,7 +255,7 @@ function tPasso2(){
  '<div class="pad"><div class="card"><label style="margin-top:0">Valor por mês</label><input id="iOrc" inputmode="decimal" placeholder="Ex.: 500" value="'+esc(S.orc)+'">'+(S.orc?'<p class="dica at">Este é o valor que você usou da última vez. Confira ou troque.</p>':'')+
  '<p class="dica">Se tiver mais de uma dívida, coloque o total que dá para separar todo mês.</p>'+
  '<button class="btn mt" data-a="calcular">Ver minha simulação</button></div></div>'}
-function calc(){var C=D(),orc=num(C.orc),dv=C.dividas.map(function(d){return{nome:d.nome,saldo:d.saldo,juros:d.juros,minimo:minEst(d)}});
+function calc(){var C=D(),orc=num(C.orc),dv=C.dividas.map(function(d){return{nome:d.nome,saldo:d.saldo,juros:d.juros,minimo:minEst(d),teto:d.tipo==='cartao'?d.saldo:0}});
  var somaMin=dv.reduce(function(s,d){return s+d.minimo},0),tot=dv.reduce(function(s,d){return s+d.saldo},0),jm=dv.reduce(function(s,d){return s+d.saldo*d.juros},0);
  return{C:C,orc:orc,dv:dv,somaMin:somaMin,tot:tot,jm:jm,r:simular(dv,orc),rm:simular(dv,0,1)}}
 function resultado(){var k=calc(),r=k.r,rm=k.rm,orc=k.orc,C=k.C,o='';
@@ -264,7 +264,7 @@ function resultado(){var k=calc(),r=k.r,rm=k.rm,orc=k.orc,C=k.C,o='';
  if(r.ok&&orc>k.somaMin+1){var mx=Math.max(r.meses,rm.ok?rm.meses:r.meses*3);
   o+='<div class="card mt"><h3>Comparando com pagar só o mínimo</h3><div class="barras">'+barra('Com '+brl(orc)+' por mês',tempo(r.meses)+' · '+brl(r.juros)+' de juros',r.meses/mx)+barra('Só o mínimo (começa em ~'+brl(k.somaMin)+'/mês e cai)',rm.ok?tempo(rm.meses)+' · '+brl(rm.juros)+' de juros':'não termina',rm.ok?rm.meses/mx:1,1)+'</div>'+
   (rm.ok&&rm.meses>r.meses?'<p class="mut mt">Na simulação, você terminaria '+tempo(rm.meses-r.meses)+' antes e pagaria cerca de '+brl(rm.juros-r.juros)+' a menos de juros.</p>':'')+
-  '<p class="dica">Mínimo estimado em juros do mês + 3% do saldo. O mínimo real está na sua fatura ou contrato.</p></div>';
+  '<p class="dica">Mínimo estimado em juros do mês + 3% do saldo. O mínimo real está na sua fatura ou contrato.'+(C.dividas.some(function(d){return d.tipo==='cartao'})?' No cartão de crédito, a simulação limita os juros a 100% do valor da dívida, como manda a lei (Lei 14.690/2023, rotativo e parcelamento da fatura).':'')+'</p></div>';
   o+='<div class="card"><h3>Saldo estimado mês a mês</h3><div class="leg"><span style="--c:#0E9F6E">Com '+brl(orc)+'/mês</span><span style="--c:#E8875B">Só o mínimo</span></div>'+linhaTempo(r.hist,rm.hist)+'<p class="dica">Simulação com juros constantes. Na vida real, os juros e o mínimo podem mudar.</p></div>'}
  else if(r.ok&&orc<k.somaMin-1)o+='<div class="veredito a">'+ico('alerta')+'<span>Atenção: '+brl(orc)+' fica abaixo da soma dos mínimos estimados ('+brl(k.somaMin)+'). Alguma dívida pode atrasar. Vale negociar.</span></div>';
  if(r.ok){var pj=r.juros/(r.total||1);o+='<div class="card'+(o.indexOf('Saldo estimado')<0?' mt':'')+'"><h3>Para onde vai o dinheiro</h3><p class="mut peq">Na simulação, do total de '+brl(r.total)+' que você pagaria:</p><div class="pilha"><i style="width:'+((1-pj)*100).toFixed(1)+'%;background:var(--marca)"></i><i style="width:'+(pj*100).toFixed(1)+'%;background:var(--alerta)"></i></div><div class="leg"><span style="--c:#0F4C5C">Dívida: '+brl(r.total-r.juros)+'</span><span style="--c:#E8875B">Juros: '+brl(r.juros)+'</span></div></div>'}
