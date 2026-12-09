@@ -119,6 +119,8 @@ canvas{max-width:100%;border-radius:14px;display:block;margin:10px auto}
 <canvas class="confete esconde" id="confete"></canvas>
 <script>
 var PAGO=true,OFERTA='../oferta/',TRAVADAS=['plano','negociar','progresso'];
+var FILA=[],ESPERA=0;function ev(n){FILA.push(n);envia()}
+function envia(){if(window.goatcounter&&goatcounter.count){while(FILA.length){var n=FILA.shift();try{goatcounter.count({path:n,title:n,event:true})}catch(e){}}return}if(!envia._t)envia._t=setInterval(function(){ESPERA++;if((window.goatcounter&&goatcounter.count)||ESPERA>50){clearInterval(envia._t);envia._t=0;if(ESPERA<=50)envia()}},300)}
 function ir(t){aba=(!PAGO&&TRAVADAS.indexOf(t)>-1)?'bloq_'+t:t;render()}
 /* ===== Motor (mesmo do Motor.gs, com teto legal do rotativo) ===== */
 var TIPOS=[
@@ -163,7 +165,7 @@ var aba=S.dividas.length&&S.orc?'inicio':'boas',passo=1,ed=null;
 /* ===== Utilidades ===== */
 function brl(v){return'R$ '+(Math.round(v*100)/100).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function brl0(v){return'R$ '+Math.round(v).toLocaleString('pt-BR')}
-function num(s){s=String(s||'').replace(/[^\d,.-]/g,'');if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0}
+function num(s){s=String(s||'').replace(/[^\d,.-]/g,'');if(s.indexOf(',')>-1)s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return parseFloat(s)||0}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var MES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
 function maisMeses(n){var d=new Date();d.setDate(1);d.setMonth(d.getMonth()+n);return d}
@@ -315,7 +317,7 @@ var A={
   {id:'a',tipo:'rotativo',nome:'Cartão de crédito',saldo:3200,inicial:3200,minimo:320,juros:.14,dia:10},
   {id:'b',tipo:'cheque',nome:'Cheque especial',saldo:1800,inicial:1800,minimo:180,juros:.08,dia:5},
   {id:'c',tipo:'crediario',nome:'Crediário da loja',saldo:900,inicial:900,minimo:150,juros:.07,dia:15},
-  {id:'d',tipo:'emprestimo',nome:'Empréstimo pessoal',saldo:6500,inicial:6500,minimo:410,juros:.045,dia:20}];S.orc=1300;salvar();ganhar('diag');aba='inicio';render()},
+  {id:'d',tipo:'emprestimo',nome:'Empréstimo pessoal',saldo:6500,inicial:6500,minimo:410,juros:.045,dia:20}];S.orc=1300;salvar();ganhar('diag');aba='inicio';render();ev('evento-viu-exemplo-completo')},
  addDiv:function(){var f=lerForm();if(!f.saldo){toast('Coloque quanto você deve hoje');return}if(!f.nome)f.nome=tipo(f.tipo).n;if(!f.minimo)f.minimo=Math.max(30,Math.round(f.saldo*0.05));
   if(ed&&ed.id){var d=S.dividas.filter(function(x){return x.id===ed.id})[0];var dif=f.saldo-d.saldo;Object.assign(d,f);d.inicial=Math.max(d.inicial+dif,f.saldo)}else{f.id=Date.now().toString(36);f.inicial=f.saldo;S.dividas.push(f)}
   ed=null;salvar();render()},
