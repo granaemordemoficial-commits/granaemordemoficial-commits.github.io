@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sai do Vermelho · Plano completo · Grana em Ordem</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Simule quanto tempo levaria para pagar suas dívidas, compare propostas de acordo e organize a ordem de pagamento. Simulação grátis, sem CPF e sem cadastro.">
+<meta property="og:title" content="Sai do Vermelho · Organize e simule as suas dívidas">
+<meta property="og:description" content="Simulação grátis, sem CPF e sem cadastro. Os resultados são estimativas com os números que você colocar.">
+<link rel="icon" href="../icon-192.png">
+<style>
+:root{--azul:#0E4D64;--azul2:#0A3A4C;--coral:#FF7A59;--creme:#FFF4E6;--texto:#1F2A30;--cinza:#5B6B73;--verde:#1F9D68}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--texto);background:#fff;line-height:1.55;font-size:16px}
+.w{max-width:720px;margin:0 auto;padding:0 18px}
+header{background:linear-gradient(160deg,var(--azul),var(--azul2));color:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;max-width:720px;margin:0 auto}
+.marca{font-weight:800;letter-spacing:.5px;font-size:15px}
+.btn{display:block;background:var(--coral);color:#fff;text-decoration:none;font-weight:800;padding:16px 22px;border-radius:999px;font-size:17px;text-align:center;border:0}
+.btn.claro{background:#fff;color:var(--azul)}
+.btn.pq{display:inline-block;padding:9px 16px;font-size:14px}
+.hero{padding:22px 18px 40px;max-width:720px;margin:0 auto}
+.hero h1{font-size:31px;line-height:1.15;letter-spacing:-.5px}
+.hero h1 span{color:#FFC6B5}
+.hero p.sub{color:#E3F0F4;font-size:17px;margin:14px 0 22px}
+.ctas{display:grid;gap:10px}
+.selos{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:16px;color:#CFE3EA;font-size:14px}
+section{padding:44px 0}
+h2{font-size:26px;line-height:1.2;letter-spacing:-.3px;margin-bottom:12px}
+.lead{color:var(--cinza);font-size:17px}
+.aviso{background:var(--creme);border-radius:14px;padding:12px 14px;font-size:14px;color:#6B4B2A;margin-top:14px}
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px}
+.comp div{border-radius:18px;padding:18px}
+.comp .ruim{background:#FFEDE7}.comp .bom{background:#E3F5EC}
+.comp b{display:block;font-size:24px;line-height:1.15;margin:4px 0}
+.comp .ruim b{color:#C2492C}.comp .bom b{color:var(--verde)}
+.comp span{font-size:14px}
+.tag{display:inline-block;font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px;margin-bottom:8px;letter-spacing:.5px}
+.tag.g{background:#E3F5EC;color:var(--verde)}.tag.p{background:#FFE3DA;color:#C2492C}.tag.b{background:#EEF1F3;color:var(--cinza)}
+.rec{background:#F2F8FA;border-radius:18px;padding:20px;margin-top:14px}
+.rec h3{font-size:19px;margin-bottom:6px}
+.rec p{color:var(--cinza);font-size:15px}
+.escuro{background:var(--azul);color:#fff}
+.lista{list-style:none;padding:0;margin-top:18px;display:grid;gap:10px}
+.lista li{padding-left:32px;position:relative}
+.lista li:before{content:"✓";position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--coral);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.lista li.emb:before{content:"…";background:#5E8796}
+.preco{text-align:center;background:#fff;color:var(--texto);border-radius:24px;padding:30px 22px;box-shadow:0 20px 50px rgba(0,0,0,.18)}
+.preco .de{color:var(--cinza);font-size:15px}
+.preco .valor{font-size:60px;font-weight:900;color:var(--azul);letter-spacing:-2px;line-height:1;margin:8px 0}
+.preco .valor small{font-size:20px;letter-spacing:0}
+.preco ul{text-align:left;margin:18px 0 20px;padding-left:20px;color:var(--cinza);font-size:15px}
+.seg{display:grid;gap:12px;margin-top:20px}
+.card{background:#F2F8FA;border-radius:18px;padding:18px}
+.card b{display:block;font-size:17px;margin-bottom:4px}
+details{border-bottom:1px solid #E5E7EB;padding:16px 0}
+summary{font-weight:800;cursor:pointer;font-size:17px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:var(--coral);font-size:22px;line-height:1}
+details[open] summary:after{content:"–"}
+details p{color:var(--cinza);margin-top:8px}
+.final{text-align:center}
+footer{background:var(--azul2);color:#9FC3CF;font-size:14px;padding:28px 0 96px;text-align:center}
+footer a{color:#fff}
+.fixo{position:fixed;left:12px;right:12px;bottom:12px;z-index:9;max-width:480px;margin:0 auto}
+@media (min-width:821px){.hero h1{font-size:40px}.ctas{grid-template-columns:1fr 1fr}.fixo{display:none}footer{padding-bottom:28px}}
+</style>
+<script data-goatcounter="https://granaemordem.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<header>
+ <div class="nav"><div class="marca">GRANA EM ORDEM</div><a class="btn pq" data-ev="oferta2_topo_simular" href="../">Simular grátis</a></div>
+ <div class="hero">
+  <h1>Organize as suas dívidas e <span>simule o caminho</span> para pagar.</h1>
+  <p class="sub">Coloque suas dívidas e quanto cabe no mês. O app mostra uma estimativa de quando você terminaria de pagar, compara com pagar só o mínimo e ajuda a avaliar propostas de acordo.</p>
+  <div class="ctas"><a class="btn" data-ev="oferta2_hero_simular" href="../">Fazer a simulação grátis</a><a class="btn claro" href="#preco">Ver o plano completo</a></div>
+  <div class="selos"><span>🔒 Sem CPF e sem senha</span><span>📱 Funciona no celular</span><span>✓ Simulação grátis</span></div>
+ </div>
+</header>
+
+<section>
+ <div class="w">
+  <h2>Pagar só o mínimo costuma sair caro.</h2>
+  <p class="lead">Um exemplo fictício, com cartão, cheque especial, crediário e empréstimo somando R$ 12.400:</p>
+  <div class="comp">
+   <div class="ruim"><span>Pagando só o mínimo</span><b>2 anos e 5 meses</b><span>mais de R$ 10 mil de juros</span></div>
+   <div class="bom"><span>Com R$ 240 a mais por mês, na ordem sugerida</span><b>1 ano e 4 meses</b><span>cerca de R$ 3 mil a menos de juros</span></div>
+  </div>
+  <p class="aviso">Exemplo com números inventados e juros médios de mercado. O seu resultado depende das suas dívidas, dos juros do seu contrato e de você conseguir pagar o valor todo mês. É uma simulação, não uma promessa.</p>
+ </div>
+</section>
+
+<section style="background:#FAFBFC;padding-top:36px">
+ <div class="w">
+  <h2>O que o app faz</h2>
+  <p class="lead">Abre no navegador do celular, sem baixar nada. Os números ficam salvos só no seu aparelho.</p>
+  <div class="rec"><span class="tag g">GRÁTIS</span><h3>Simulação de quando você terminaria de pagar</h3><p>Com as suas dívidas e o valor que cabe no mês, o app estima o mês em que a última seria paga e compara com pagar só o mínimo.</p></div>
+  <div class="rec"><span class="tag g">GRÁTIS</span><h3>1 simulação de acordo</h3><p>Recebeu uma proposta? Compare quanto ela soma com o que você pagaria seguindo como está. Vale para 1 dívida, e dá para ajustar a proposta quantas vezes quiser.</p></div>
+  <div class="rec"><span class="tag g">GRÁTIS</span><h3>Onde consultar as suas dívidas</h3><p>Links para os canais oficiais e gratuitos (Registrato do Banco Central, Serasa, consumidor.gov.br) e um checklist para não cair em golpe de falso acordo.</p></div>
+  <div class="rec"><span class="tag p">PLANO COMPLETO</span><h3>Plano mês a mês e ordem de pagamento</h3><p>Compara bola de neve e avalanche com os seus números e mostra quanto pagar em cada dívida, mês a mês.</p></div>
+  <div class="rec"><span class="tag p">PLANO COMPLETO</span><h3>Simulações de acordo ilimitadas e mensagens prontas</h3><p>Compare quantas propostas quiser e use mensagens prontas para pedir a proposta por escrito pelo WhatsApp. Quem negocia é você, direto com o credor.</p></div>
+  <div class="rec"><span class="tag p">PLANO COMPLETO</span><h3>Progresso e lembretes</h3><p>Registre os pagamentos, acompanhe a barra de progresso e coloque os vencimentos na agenda do celular.</p></div>
+  <div class="rec"><span class="tag b">EM PREPARAÇÃO</span><h3>Roteiro de ligação e plano de 21 missões</h3><p>Ainda não estão disponíveis. Não fazem parte do que você compra hoje.</p></div>
+ </div>
+</section>
+
+<section class="escuro">
+ <div class="w">
+  <h2>O que vem no plano completo</h2>
+  <ul class="lista">
+   <li>App Sai do Vermelho completo, para usar no celular</li>
+   <li>Plano mês a mês com a ordem sugerida de pagamento</li>
+   <li>Comparação bola de neve x avalanche, com os seus números</li>
+   <li>Simulações de acordo ilimitadas</li>
+   <li>Mensagens prontas para pedir a proposta por escrito pelo WhatsApp</li>
+   <li>Lembretes de vencimento na agenda do celular</li>
+   <li>Barra de progresso e card para compartilhar sem mostrar valores</li>
+  </ul>
+ </div>
+</section>
+
+<section class="escuro" id="preco" style="padding-top:0">
+ <div class="w">
+  <div class="preco">
+   <div class="de">Pagamento único · sem mensalidade</div>
+   <div class="valor"><small>R$</small> 27</div>
+   <div class="de">no Pix ou no cartão</div>
+   <ul>
+    <li>Acesso ao app logo após a confirmação do pagamento</li>
+    <li>Garantia de 7 dias: pediu reembolso nesse prazo, recebe o valor de volta</li>
+    <li>Pagamento processado pela Kiwify</li>
+   </ul>
+   <a class="btn" data-ev="oferta2_checkout" href="https://pay.kiwify.com.br/IONNKCa">Quero o plano completo</a>
+   <p class="de" style="margin-top:12px;font-size:13px">O app faz simulações e organiza as informações. Não negocia por você e não garante desconto, acordo ou prazo de quitação.</p>
+  </div>
+ </div>
+</section>
+
+<section>
+ <div class="w">
+  <h2>Compra segura, sem pegadinha</h2>
+  <p class="lead">Tem muito golpe com renegociação de dívida por aí. Então, com todas as letras:</p>
+  <div class="seg">
+   <div class="card"><b>🔒 Não pedimos CPF nem senha</b>O app funciona sem cadastro. Suas dívidas ficam salvas só no seu celular. Nós não vemos nada.</div>
+   <div class="card"><b>🚫 Não somos banco</b>Não emprestamos dinheiro, não negociamos no seu nome e não cobramos dívidas. Negociação, só pelos canais oficiais do credor.</div>
+   <div class="card"><b>↩️ 7 dias de garantia</b>Pagamento pela Kiwify. Pediu reembolso em até 7 dias, recebe o valor de volta.</div>
+  </div>
+ </div>
+</section>
+
+<section style="background:#FAFBFC">
+ <div class="w">
+  <h2>Perguntas frequentes</h2>
+  <details><summary>Preciso baixar algo na loja de apps?</summary><p>Não. Você abre o link no navegador. Se quiser, toca em "Adicionar à tela inicial" para ter um ícone no celular.</p></details>
+  <details><summary>Funciona no iPhone?</summary><p>Sim. No iPhone, abra pelo Safari. No Android, pelo Chrome.</p></details>
+  <details><summary>A simulação é grátis mesmo?</summary><p>Sim. A simulação de quando você terminaria de pagar, a comparação com o mínimo, 1 simulação de acordo e a lista de canais oficiais são grátis, sem cadastro. O plano completo custa R$ 27, pagamento único.</p></details>
+  <details><summary>O app garante que eu vou sair das dívidas?</summary><p>Não. O app faz contas com os números que você coloca e mostra estimativas. O resultado real depende dos juros do seu contrato, das propostas do credor e de você conseguir pagar o valor planejado.</p></details>
+  <details><summary>Os juros do app são os do meu contrato?</summary><p>Não. O app sugere uma média de mercado para cada tipo de dívida, só para começar. Troque pelo valor da sua fatura ou contrato: quanto mais certo o número, mais próxima a estimativa.</p></details>
+  <details><summary>Meus dados ficam com vocês?</summary><p>Não. Tudo fica salvo só no seu aparelho.</p></details>
+ </div>
+</section>
+
+<section class="final">
+ <div class="w">
+  <h2>Comece pela simulação grátis.</h2>
+  <p class="lead" style="margin:0 auto 22px">Sem CPF e sem cadastro.</p>
+  <a class="btn" data-ev="oferta2_final_simular" href="../">Fazer a simulação grátis</a>
+ </div>
+</section>
+
+<footer>
+ <div class="w">Grana em Ordem · ferramenta de simulação e organização<br>
+ Instagram <a href="https://www.instagram.com/granaemordem_oficial/">@granaemordem_oficial</a> · Contato: <a href="mailto:granaemordem.oficial@gmail.com">granaemordem.oficial@gmail.com</a><br>
+ Não é instituição financeira, não oferece crédito, não negocia dívidas em nome de ninguém e não garante desconto ou quitação.</div>
+</footer>
+<div class="fixo"><a class="btn" href="#preco">Plano completo · R$ 27</a></div>
+<script>
+var FILA=[];function ev(n){if(window.goatcounter&&goatcounter.count){goatcounter.count({path:n,title:n,event:true})}else FILA.push(n)}
+setInterval(function(){if(FILA.length&&window.goatcounter&&goatcounter.count){var f=FILA;FILA=[];f.forEach(ev)}},500);
+ev('oferta2_vista');
+document.addEventListener('click',function(e){var a=e.target.closest('a[data-ev]');if(!a)return;var n=a.getAttribute('data-ev');
+ if(window.goatcounter&&goatcounter.count){ev(n);return}
+ e.preventDefault();FILA.push(n);var h=a.href;setTimeout(function(){location.assign(h)},350)});
+</script>
+</body>
+</html>
