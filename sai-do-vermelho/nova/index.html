@@ -305,6 +305,15 @@ function resultado(){var k=calc(),r=k.r,rm=k.rm,orc=k.orc,C=k.C,o='';
  if(r.ok){var pj=r.juros/(r.total||1);o+='<div class="card'+(o.indexOf('Saldo estimado')<0?' mt':'')+'"><h3>Para onde vai o dinheiro</h3><p class="mut peq">Na simulação, do total de '+brl(r.total)+' que você pagaria:</p><div class="pilha"><i style="width:'+((1-pj)*100).toFixed(1)+'%;background:var(--marca)"></i><i style="width:'+(pj*100).toFixed(1)+'%;background:var(--alerta)"></i></div><div class="leg"><span style="--c:#0F4C5C">Dívida: '+brl(r.total-r.juros)+'</span><span style="--c:#E8875B">Juros: '+brl(r.juros)+'</span></div></div>'}
  var lista=r.ordem.map(function(d,i){var x=C.dividas.filter(function(y){return y.id===d.id})[0]||{};/* busca por id: duas dívidas podem ter o mesmo nome, e por nome a lista mostrava só a primeira */return'<div class="item"><div class="ic">'+(i+1)+'º</div><div class="tx"><b>'+esc(d.nome)+'</b><span class="mut peq">'+brl(x.saldo||0)+' · '+pct(x.juros||0)+' ao mês'+((d.mq&&!r.cresce)?' · termina no mês '+d.mq+' da simulação':'')+'</span></div>'+(DEMO?'':'<button class="x" data-del="'+esc(x.id)+'" aria-label="Remover">'+ico('x','p')+'</button>')+'</div>'}).join('');
  o+='<div class="card"><h3>Ordem sugerida: maior juros primeiro</h3><p class="mut peq">Na simulação, pagar primeiro a de juros mais alto é o que gasta menos com juros. Juros médios de mercado (Banco Central, 2026): troque pelos do seu contrato.</p>'+lista+(DEMO?'':'<button class="btn sec mt" data-a="outra">'+ico('mais','p')+'Adicionar outra dívida</button>')+'</div>';
+ /* Convite ao plano completo, logo depois do resultado: só aparece na tela do plano, nunca na inicial. A comparação bola de neve x avalanche lado a lado só existe no plano completo. */
+ o+='<div class="card"><h3>O que o plano completo faz a mais</h3><ul class="check">'+
+ '<li>'+ico('bal','p')+'<span><b>Comparação bola de neve x avalanche</b>, lado a lado, com os seus números</span></li>'+
+ '<li>'+ico('cal','p')+'<span><b>Plano mês a mês</b>: quanto pagar em cada dívida, todo mês</span></li>'+
+ '<li>'+ico('msg','p')+'<span><b>Simulador de acordo</b> com mensagem pronta para negociar no WhatsApp</span></li>'+
+ '<li>'+ico('sino','p')+'<span><b>Lembretes de vencimento</b> e acompanhamento do progresso</span></li></ul>'+
+ '<div class="preco"><b>R$ 27</b><span class="mut">pagamento único · 7 dias de garantia</span></div>'+
+ '<a class="btn mt" data-ev="clique_oferta" href="/sai-do-vermelho/oferta/">Ver o plano completo</a>'+
+ '<p class="dica">Simulação, não promessa: o resultado depende dos seus números. O plano completo organiza e simula; não negocia por você e não garante desconto ou acordo.</p></div>';
  return o}
 function sliderMax(k){return Math.max(300,Math.ceil(Math.max(k.orc*2.5,k.somaMin*2,k.tot/4)/50)*50)}
 function tPlano(){var k=calc(),mx=sliderMax(k),v=Math.min(mx,Math.max(50,Math.round(k.orc)));
