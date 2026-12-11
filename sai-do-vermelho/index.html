@@ -252,23 +252,43 @@ function linhaTempo(a,b,mesTeto){/* a = plano, b = só o mínimo (pode ser null)
  return s}
 /* ===== Telas ===== */
 function tInicio(){ev('tela_vista',true);
- var dvx=EXEMPLO.map(function(d){return{nome:d.nome,tipo:d.tipo,saldo:d.saldo,juros:d.juros,minimo:minEst(d),teto:d.tipo==='cartao'?d.saldo:0}}),ex=simular(dvx,1800),exm=simular(dvx,0,1),mx=Math.max(ex.meses,exm.meses);
- return topo()+cab('Organize suas dívidas com um plano simples.','Simule quando elas podem acabar e se uma proposta de acordo cabe no seu bolso. Grátis, sem CPF e sem cadastro.')+
- '<div class="pad"><button class="btn" data-a="comecar">Começar minha simulação '+ico('dir','p')+'</button>'+
- '<p class="legenda">Você só precisa de 2 números: 1 dívida e quanto cabe por mês.</p>'+
- '<button class="btn sec mt" data-a="exemplo">Ver com um exemplo</button>'+
- '<p class="legenda">Exemplo fictício · nada é salvo</p>'+(S.limpo&&lerSDV()&&lerSDV().dividas&&lerSDV().dividas.length?'<button class="btn link mt" data-a="carregarPlano"'+(confCarregarAt&&Date.now()-confCarregarAt<5000?' style="color:var(--erro)"':'')+'>'+(confCarregarAt&&Date.now()-confCarregarAt<5000?'Toque de novo para confirmar: substituir o que foi digitado':'Já tinha um plano no app pago? Carregar minhas dívidas')+'</button>':'')+
- '<div class="card mt" style="margin-top:20px"><div class="tit">Como a simulação aparece</div><p class="mut peq">Exemplo com 4 dívidas somando R$ 12.400 e juros médios de mercado.</p><div class="barras">'+
- barra('Pagando só o mínimo',exm.ok?tempo(exm.meses):'não termina',exm.ok?exm.meses/mx:1,1)+
- barra('Com R$ 1.800 por mês, na ordem sugerida',tempo(ex.meses),ex.meses/mx)+
- '</div><p class="dica">Valores de exemplo. O resultado depende dos seus números.</p></div>'+
- '<div class="secao">Ferramentas grátis</div>'+
+ var dvx=EXEMPLO.map(function(d){return{nome:d.nome,tipo:d.tipo,saldo:d.saldo,juros:d.juros,minimo:minEst(d),teto:d.tipo==='cartao'?d.saldo:0}}),ex=simular(dvx,1800),exm=simular(dvx,0,1),mx=Math.max(ex.meses,exm.meses),somaMinEx=dvx.reduce(function(t,d){return t+d.minimo},0);
+ /* aviso de dados: o app GUARDA a simulação, só no navegador deste celular (localStorage gemo_v2); nada é enviado para servidor, sem cadastro e sem CPF */
+ var selo='<div class="selo">'+ico('cad','p')+'<span>Sua simulação fica guardada só neste celular, neste navegador. Nada é enviado para a gente, sem cadastro e sem CPF.</span></div>';
+ var ferramentas='<div class="secao">Ferramentas grátis</div>'+
  ferr('cal','Quando minhas dívidas podem acabar','Estimativa e comparação com pagar só o mínimo.','comecar')+
  ferr('bal','Vale a pena aceitar este acordo?','Compare a proposta do credor com seguir pagando.','acordo')+
  ferr('lupa','Descobrir todas as minhas dívidas','Onde consultar de graça e como evitar golpes.','descobrir')+
- '<div class="secao">No plano completo <span class="cad">'+ico('cad','p')+'R$ 27</span></div>'+kits()+
- (S.dividas.length?'<div class="secao">Seu plano salvo</div><div class="card"><div class="salvo"><span class="ic">'+ico('grafico')+'</span><div><b>'+S.dividas.length+(S.dividas.length===1?' dívida':' dívidas')+'</b><div class="mut peq">Salvo só neste celular</div></div><button class="btn" data-a="verPlano">Continuar meu plano</button></div><button class="btn link mt" data-a="apagar">Apagar meus dados e recomeçar</button></div>':'')+
- '<div class="selo">'+ico('cad','p')+'<span>Nada sai deste celular: os números ficam salvos só aqui. Os resultados são simulações com os números que você colocar.</span></div>'+RODAPE+'</div>'}
+ '<div class="secao">No plano completo <span class="cad">'+ico('cad','p')+'R$ 27</span></div>'+kits();
+ var carregar=(S.limpo&&lerSDV()&&lerSDV().dividas&&lerSDV().dividas.length?'<button class="btn link mt" data-a="carregarPlano"'+(confCarregarAt&&Date.now()-confCarregarAt<5000?' style="color:var(--erro)"':'')+'>'+(confCarregarAt&&Date.now()-confCarregarAt<5000?'Toque de novo para confirmar: substituir o que foi digitado':'Já tinha um plano no app pago? Carregar minhas dívidas')+'</button>':'');
+ if(S.dividas.length){/* quem já tem simulação salva mantém o comportamento atual: o exemplo não entra por cima do plano salvo */
+  return topo()+cab('Organize suas dívidas com um plano simples.','Simule quando elas podem acabar e se uma proposta de acordo cabe no seu bolso. Grátis, sem CPF e sem cadastro.')+
+  '<div class="pad"><button class="btn" data-a="comecar">Começar minha simulação '+ico('dir','p')+'</button>'+
+  '<p class="legenda">Você só precisa de 2 números: 1 dívida e quanto cabe por mês.</p>'+
+  '<button class="btn sec mt" data-a="exemplo">Ver com um exemplo</button>'+
+  '<p class="legenda">Exemplo fictício · não altera a sua simulação</p>'+carregar+
+  '<div class="card mt" style="margin-top:20px"><div class="tit">Como a simulação aparece</div><p class="mut peq">Exemplo com 4 dívidas somando R$ 12.400 e juros médios de mercado.</p><div class="barras">'+
+  barra('Pagando só o mínimo',exm.ok?tempo(exm.meses):'não termina',exm.ok?exm.meses/mx:1,1)+
+  barra('Com R$ 1.800 por mês, na ordem sugerida',tempo(ex.meses),ex.meses/mx)+
+  '</div><p class="dica">Valores de exemplo. O resultado depende dos seus números.</p></div>'+
+  ferramentas+
+  '<div class="secao">Seu plano salvo</div><div class="card"><div class="salvo"><span class="ic">'+ico('grafico')+'</span><div><b>'+S.dividas.length+(S.dividas.length===1?' dívida':' dívidas')+'</b><div class="mut peq">Salvo só neste celular</div></div><button class="btn" data-a="verPlano">Continuar meu plano</button></div><button class="btn link mt" data-a="apagar">Apagar meus dados e recomeçar</button></div>'+
+  selo+RODAPE+'</div>'}
+ /* visitante novo (sem simulação salva): a tela inicial abre com o RESULTADO do exemplo, marcado como fictício; data_vista NÃO dispara aqui — fica para o resultado da simulação da própria pessoa */
+ ev('inicio_exemplo',true);
+ var listaEx=EXEMPLO.map(function(d){return '<div class="item"><div class="ic">'+ico(tipo(d.tipo).ic)+'</div><div class="tx"><b>'+esc(d.nome)+'</b><span class="mut peq">'+brl(d.saldo)+' · '+pct(d.juros)+' ao mês</span></div></div>'}).join('');
+ return topo()+cab('Organize suas dívidas com um plano simples.','Veja primeiro um exemplo. Depois, faça a simulação com os seus números: grátis, sem CPF e sem cadastro.')+
+ '<div class="pad">'+
+ '<div class="card"><div class="tit">Exemplo fictício: 4 dívidas somando R$ 12.400</div><p class="mut peq">Números inventados, só para mostrar como a simulação aparece. Não é o seu resultado.</p>'+listaEx+
+ '<div class="barras" style="margin-top:14px">'+
+ barra('Pagando só o mínimo (cerca de '+brl(somaMinEx)+' por mês)',tempo(exm.meses)+' · '+brl(exm.juros)+' de juros',exm.meses/mx,1)+
+ barra('Com R$ 1.800 por mês, na ordem sugerida',tempo(ex.meses)+' · '+brl(ex.juros)+' de juros',ex.meses/mx)+
+ '</div><p class="dica">Exemplo fictício · simulação, não promessa: o resultado depende dos seus números. Mínimo fixo estimado em juros + 3% do saldo de cada dívida no início.</p></div>'+
+ '<button class="btn" data-a="comecar">Agora com os meus números '+ico('dir','p')+'</button>'+
+ '<p class="legenda">Você só precisa de 2 números: 1 dívida e quanto cabe por mês.</p>'+carregar+
+ cardCompleto()+
+ ferramentas+
+ selo+RODAPE+'</div>'}
 function ferr(ic,t,s,a,kit){return'<button class="card ferr'+(kit?' kit':'')+'" data-a="'+a+'"><span class="ic">'+ico(ic)+'</span><span><b>'+t+'</b><span class="mut" style="display:block;font-size:13.5px">'+s+'</span></span><span class="seta">'+ico(kit?'cad':'dir','p')+'</span></button>'}
 var RODAPE='<p class="rodape">Grana em Ordem · ferramenta de simulação e organização.<br>Não é banco, não negocia por você e não garante desconto ou quitação.<br>Contato: <a href="https://www.instagram.com/granaemordem_oficial" target="_blank" rel="noopener">@granaemordem_oficial</a></p>';
 var KITS=[['msg','Mensagens prontas para negociar','Textos para pedir a proposta por escrito pelo WhatsApp.'],['bal','Simulações de acordo ilimitadas','Compare quantas propostas quiser, em quantas dívidas quiser.'],['cal','Plano mês a mês','Quanto pagar em cada dívida, todo mês, na ordem sugerida.'],['sino','Lembretes e progresso','Vencimentos na agenda do celular e barra de progresso.']];
@@ -288,6 +308,14 @@ function tPasso2(){
 function calc(){var C=D(),orc=ORC_VIVO!=null?ORC_VIVO:num(C.orc),dv=C.dividas.map(function(d){return{id:d.id,nome:d.nome,tipo:d.tipo,saldo:d.saldo,juros:d.juros,minimo:(d.minimo||minEst(d)),teto:d.tipo==='cartao'?d.saldo:0}});
  var somaMin=dv.reduce(function(s,d){return s+d.minimo},0),tot=dv.reduce(function(s,d){return s+d.saldo},0),jm=dv.reduce(function(s,d){return s+d.saldo*d.juros},0);
  return{C:C,orc:orc,dv:dv,somaMin:somaMin,tot:tot,jm:jm,r:simular(dv,orc),rm:simular(dv,0,1)}}
+function cardCompleto(){return '<div class="card"><h3>O que o plano completo faz a mais</h3><ul class="check">'+
+ '<li>'+ico('bal','p')+'<span><b>Comparação bola de neve x avalanche</b>, lado a lado, com os seus números</span></li>'+
+ '<li>'+ico('cal','p')+'<span><b>Plano mês a mês</b>: quanto pagar em cada dívida, todo mês</span></li>'+
+ '<li>'+ico('msg','p')+'<span><b>Simulador de acordo</b> com mensagem pronta para negociar no WhatsApp</span></li>'+
+ '<li>'+ico('sino','p')+'<span><b>Lembretes de vencimento</b> e acompanhamento do progresso</span></li></ul>'+
+ '<div class="preco"><b>R$ 27</b><span class="mut">pagamento único · 7 dias de garantia</span></div>'+
+ '<a class="btn mt" data-ev="clique_oferta" href="/sai-do-vermelho/oferta/">Ver o plano completo</a>'+
+ '<p class="dica">Simulação, não promessa: o resultado depende dos seus números. O plano completo organiza e simula; não negocia por você e não garante desconto ou acordo.</p></div>'}
 function resultado(){var k=calc(),r=k.r,rm=k.rm,orc=k.orc,C=k.C,o='';
  var mostraData=r.ok&&!r.cresce;
  o+=mostraData?'<div class="hero"><div class="rot">Estimativa da simulação</div><div class="grande">'+(DEMO?'em '+tempo(r.meses):nomeMes(r.meses))+'</div><p class="cond">se você pagar '+brl(orc)+' todo mês e os juros não mudarem</p><div class="cont"><div><b>'+r.meses+'</b><span>meses</span></div><div><b>'+brl(r.juros)+'</b><span>de juros</span></div></div><span class="selo-sim">'+ico('info','p')+'Simulação · não é promessa</span></div>'
@@ -305,20 +333,13 @@ function resultado(){var k=calc(),r=k.r,rm=k.rm,orc=k.orc,C=k.C,o='';
  if(r.ok){var pj=r.juros/(r.total||1);o+='<div class="card'+(o.indexOf('Saldo estimado')<0?' mt':'')+'"><h3>Para onde vai o dinheiro</h3><p class="mut peq">Na simulação, do total de '+brl(r.total)+' que você pagaria:</p><div class="pilha"><i style="width:'+((1-pj)*100).toFixed(1)+'%;background:var(--marca)"></i><i style="width:'+(pj*100).toFixed(1)+'%;background:var(--alerta)"></i></div><div class="leg"><span style="--c:#0F4C5C">Dívida: '+brl(r.total-r.juros)+'</span><span style="--c:#E8875B">Juros: '+brl(r.juros)+'</span></div></div>'}
  var lista=r.ordem.map(function(d,i){var x=C.dividas.filter(function(y){return y.id===d.id})[0]||{};/* busca por id: duas dívidas podem ter o mesmo nome, e por nome a lista mostrava só a primeira */return'<div class="item"><div class="ic">'+(i+1)+'º</div><div class="tx"><b>'+esc(d.nome)+'</b><span class="mut peq">'+brl(x.saldo||0)+' · '+pct(x.juros||0)+' ao mês'+((d.mq&&!r.cresce)?' · termina no mês '+d.mq+' da simulação':'')+'</span></div>'+(DEMO?'':'<button class="x" data-del="'+esc(x.id)+'" aria-label="Remover">'+ico('x','p')+'</button>')+'</div>'}).join('');
  o+='<div class="card"><h3>Ordem sugerida: maior juros primeiro</h3><p class="mut peq">Na simulação, pagar primeiro a de juros mais alto é o que gasta menos com juros. Juros médios de mercado (Banco Central, 2026): troque pelos do seu contrato.</p>'+lista+(DEMO?'':'<button class="btn sec mt" data-a="outra">'+ico('mais','p')+'Adicionar outra dívida</button>')+'</div>';
- /* Convite ao plano completo, logo depois do resultado: só aparece na tela do plano, nunca na inicial. A comparação bola de neve x avalanche lado a lado só existe no plano completo. */
- o+='<div class="card"><h3>O que o plano completo faz a mais</h3><ul class="check">'+
- '<li>'+ico('bal','p')+'<span><b>Comparação bola de neve x avalanche</b>, lado a lado, com os seus números</span></li>'+
- '<li>'+ico('cal','p')+'<span><b>Plano mês a mês</b>: quanto pagar em cada dívida, todo mês</span></li>'+
- '<li>'+ico('msg','p')+'<span><b>Simulador de acordo</b> com mensagem pronta para negociar no WhatsApp</span></li>'+
- '<li>'+ico('sino','p')+'<span><b>Lembretes de vencimento</b> e acompanhamento do progresso</span></li></ul>'+
- '<div class="preco"><b>R$ 27</b><span class="mut">pagamento único · 7 dias de garantia</span></div>'+
- '<a class="btn mt" data-ev="clique_oferta" href="/sai-do-vermelho/oferta/">Ver o plano completo</a>'+
- '<p class="dica">Simulação, não promessa: o resultado depende dos seus números. O plano completo organiza e simula; não negocia por você e não garante desconto ou acordo.</p></div>';
+ /* Convite ao plano completo, logo depois do resultado (e, para visitante novo, logo abaixo do resultado do exemplo na tela inicial). A comparação bola de neve x avalanche lado a lado só existe no plano completo. */
+ o+=cardCompleto();
  return o}
 function sliderMax(k){return Math.max(300,Math.ceil(Math.max(k.orc*2.5,k.somaMin*2,k.tot/4)/50)*50)}
 function tPlano(){var k=calc(),mx=sliderMax(k),v=Math.min(mx,Math.max(50,Math.round(k.orc)));
  return topo(1)+cab(DEMO?'Exemplo fictício':'Sua simulação',brl(k.tot)+' em dívidas · '+brl(k.orc)+' por mês',0,'cabSub')+'<div class="pad">'+
- (DEMO?'<div class="veredito a" style="margin:0 0 12px;display:block">Isto é um exemplo com números inventados. Nada foi salvo.<button class="btn" data-a="sairDemo">Fazer com os meus números</button></div>':'')+
+ (DEMO?'<div class="veredito a" style="margin:0 0 12px;display:block">Isto é um exemplo com números inventados. Ele não entra na sua simulação.<button class="btn" data-a="sairDemo">Fazer com os meus números</button></div>':'')+
  '<div class="card slider"><div class="val"><span class="tit" style="margin:0">E se você pagar…</span><b id="sVal">'+brl(k.orc)+'</b></div><input type="range" id="sOrc" min="50" max="'+mx+'" step="10" value="'+v+'" style="--p:'+((v-50)/(mx-50)*100).toFixed(1)+'%" aria-label="Valor por mês"><p class="dica">Arraste para ver como a estimativa muda com outro valor por mês.</p></div>'+
  '<div id="resv">'+resultado()+'</div>'+
  '<button class="btn" data-a="acordo">'+ico('bal','p')+'Recebeu uma proposta? Simule o acordo</button>'+
@@ -373,8 +394,8 @@ function guarda(){var v;if((v=ler('iSaldo'))!==null)F.saldo=v;if((v=ler('iJur'))
 function ir(t){hist.push(tela);tela=t;render()}
 var A={
  comecar:function(){ev('inicio_rapido',true);DEMO=null;F={tipo:'cartao',saldo:'',juros:''};ir('passo1')},
- exemplo:function(){ev('inicio_exemplo');DEMO={dividas:EXEMPLO.slice(),orc:'1.800'};ir('plano');ev('data_vista')},
- sairDemo:function(){DEMO=null;F={tipo:'cartao',saldo:'',juros:''};hist=['inicio'];tela='passo1';render()},
+ exemplo:function(){ev('inicio_exemplo');DEMO={dividas:EXEMPLO.slice(),orc:'1.800'};ir('plano')},/* sem data_vista: ver o exemplo não é ver o próprio resultado */
+ sairDemo:function(){ev('inicio_rapido',true);DEMO=null;F={tipo:'cartao',saldo:'',juros:''};hist=['inicio'];tela='passo1';render()},
  apagar:function(e){var b=e&&e.target&&e.target.closest?e.target.closest('[data-a]'):null;if(b&&!b.dataset.conf){b.dataset.conf='1';b.textContent='Toque de novo para confirmar: apagar tudo';b.style.color='var(--erro)';setTimeout(function(){if(b.isConnected){delete b.dataset.conf;b.textContent='Apagar meus dados e recomeçar';b.style.color=''}},5000);return}S=novo();S.limpo=Date.now();/* marca que o usuário apagou: o grátis fica limpo mesmo após recarregar */try{localStorage.setItem(CH,JSON.stringify(S))}catch(e){}/* apagar no grátis limpa só o grátis: nunca toca em sdv_v1 */DEMO=null;hist=[];tela='inicio';render();toast('Dados apagados')},
  verPlano:function(){DEMO=null;ir('plano')},
  carregarPlano:function(){/* escolha explícita: SUBSTITUI a lista do grátis por uma CÓPIA das dívidas do pago (por valor, com ids novos do grátis), nunca soma e nunca escreve no pago. Se o grátis já tiver dívidas digitadas, o 1º toque pergunta e o 2º confirma; a confirmação vive no módulo (confCarregarAt), não no botão, porque o botão é recriado a cada render e perderia a confirmação. Se vazio, carrega direto. */var v=lerSDV();if(!v||!Array.isArray(v.dividas)||!v.dividas.length){toast('Não há plano salvo no app pago');return}if(S.dividas.length&&!(confCarregarAt&&Date.now()-confCarregarAt<5000)){confCarregarAt=Date.now();setTimeout(function(){if(tela==='inicio'&&Date.now()-confCarregarAt>=5000){confCarregarAt=0;render()}},5000);render();return}confCarregarAt=0;S.dividas=dividasSDV().map(function(d,i){return copiaGratis(d,i)});S.orc=v.orc?String(v.orc):'';S.orc_at=v.orc_at||0;S.limpo=0;salvar();DEMO=null;ir('plano')},
