@@ -279,6 +279,7 @@ function tInicio(){ev('tela_vista',true);
  var listaEx=EXEMPLO.map(function(d){return '<div class="item"><div class="ic">'+ico(tipo(d.tipo).ic)+'</div><div class="tx"><b>'+esc(d.nome)+'</b><span class="mut peq">'+brl(d.saldo)+' · '+pct(d.juros)+' ao mês</span></div></div>'}).join('');
  return topo()+cab('Organize suas dívidas com um plano simples.','Veja primeiro um exemplo. Depois, faça a simulação com os seus números: grátis, sem CPF e sem cadastro.')+
  '<div class="pad">'+
+ '<button class="btn" data-a="comecar" style="margin-bottom:14px">Agora com os meus números '+ico('dir','p')+'</button>'+
  '<div class="card"><div class="tit">Exemplo fictício: 4 dívidas somando R$ 12.400</div><p class="mut peq">Números inventados, só para mostrar como a simulação aparece. Não é o seu resultado.</p>'+listaEx+
  '<div class="barras" style="margin-top:14px">'+
  barra('Pagando só o mínimo (cerca de '+brl(somaMinEx)+' por mês)',tempo(exm.meses)+' · '+brl(exm.juros)+' de juros',exm.meses/mx,1)+
